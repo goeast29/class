@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</title>
 
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- 학교 인터넷에서 막히지 않도록 필요한 파일을 모두 lib 폴더에 두었다.
+       새 Tailwind 클래스를 쓰면 이 폴더에서 lib/tailwind.css를 다시 만든다:
+       npx tailwindcss@3.4.17 -i lib/tailwind.src.css -o lib/tailwind.css --content index.html --minify -->
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="lib/chart.umd.min.js"></script>
   <style>
+    @font-face {
+      font-family: 'Pretendard';
+      font-weight: 45 920;
+      font-display: swap;
+      src: url('lib/PretendardVariable.woff2') format('woff2');
+    }
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background-color: #FAF8F5;
@@ -78,6 +85,7 @@
     .price-example span { font-size: 14px; font-weight: 600; }
     .price-example b { display: block; font-size: 20px; font-weight: 800; line-height: 1.3; }
     .price-example i { font-style: normal; font-size: 20px; font-weight: 700; opacity: .6; align-self: flex-end; }
+    .file-box.is-dragging { border-color: #0F766E; border-style: solid; background-color: #CCFBF1; }
     summary { list-style: none; }
     summary::-webkit-details-marker { display: none; }
     summary:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; border-radius: 6px; }
@@ -102,6 +110,7 @@
     @keyframes grow-bar { from { transform: scaleX(0); } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
+  <link rel="stylesheet" href="lib/tailwind.css">
 </head>
 <body class="min-h-screen px-3 py-4 sm:px-6 sm:py-8">
   <div class="max-w-6xl mx-auto space-y-5 sm:space-y-6">
@@ -208,12 +217,12 @@
             </dl>
           </div>
 
-          <label class="file-box group mt-6 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-teal-500 bg-teal-50/50 px-5 py-8 text-center hover:border-teal-700 hover:bg-teal-50">
+          <label id="fileBox" class="file-box group mt-6 flex cursor-pointer flex-col items-center justify-center rounded-3xl border-2 border-dashed border-teal-500 bg-teal-50/50 px-5 py-8 text-center hover:border-teal-700 hover:bg-teal-50">
             <span class="flex h-14 w-14 items-center justify-center rounded-2xl bg-teal-700 text-white shadow-lg shadow-teal-900/20">
               <svg viewBox="0 0 24 24" class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15.500V4.500M7.5 9L12 4.5 16.5 9M4.5 15v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg>
             </span>
             <span class="mt-4 text-xl font-extrabold text-teal-950">내려받은 엑셀 파일 올리기</span>
-            <span id="act2FileNameDisplay" class="mt-1 break-all text-base text-teal-900">여기를 눌러 파일을 고르세요.</span>
+            <span id="act2FileNameDisplay" class="mt-1 break-all text-base text-teal-900">여기를 눌러 파일을 고르거나 끌어다 놓으세요.</span>
             <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="sr-only" onchange="handleFileUpload(event)" />
           </label>
           <p id="act2StatusMsg" class="hidden" role="status"></p>
@@ -351,7 +360,7 @@
     </main>
 
     <footer class="px-2 pb-4 text-sm text-stone-500">
-      자료: KOSIS 1인당 국민총소득 <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_2KAA902&amp;conn_path=I2" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-teal-700">2015년 기준년가격</a>, <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_2AS017&amp;conn_path=I2" target="_blank" rel="noopener noreferrer" class="underline underline-offset-2 hover:text-teal-700">당해년가격</a> (2026년 12월 조회)
+      자료: KOSIS 1인당 국민총소득 (2015년 기준년가격, 당해년가격), 2026년 12월 조회
     </footer>
   </div>
 
@@ -385,6 +394,7 @@
       return `<span class="flag-icon ${sizeClass}" aria-hidden="true">${svg}</span>`;
     }
 
+    // picked = 활동 1에서 고른 나라, selected = 활동 3 그래프에 그릴 나라
     // targetGroup = 1960년 소득이 우리나라와 1,000달러 미만으로 차이 나는 나라(활동 1의 정답)
     // income1960이 null이면 KOSIS에 1960년 값이 없는 나라로, 활동 3에만 나온다.
     const COUNTRIES = [
@@ -572,7 +582,6 @@
         const btn = createButton(c);
         btn.type = 'button';
         btn.dataset.id = c.id;
-        btn.setAttribute('aria-pressed', String(c.selected));
         return btn;
       }));
       if (focusedId) container.querySelector(`[data-id="${focusedId}"]`)?.focus();
@@ -581,7 +590,7 @@
     function renderCountries() {
       const choices = getActivity1Choices();
       const answers = choices.filter(c => c.targetGroup);
-      document.getElementById('act1Count').textContent = `${choices.filter(c => c.selected).length} / ${answers.length}`;
+      document.getElementById('act1Count').textContent = `${choices.filter(c => c.picked).length} / ${answers.length}`;
       fillWithButtons('act1CountryGrid', choices, createActivity1Card);
       document.getElementById('act1CountryGrid').prepend(createKoreaCard());
 
@@ -623,20 +632,21 @@
     }
 
     function createActivity1Card(c) {
-      const isWrong = isActivity1Checked && c.selected && !c.targetGroup;
+      const isWrong = isActivity1Checked && c.picked && !c.targetGroup;
       const state = isWrong
         ? { card: 'border-2 border-amber-500 bg-amber-50', mark: 'bg-amber-600 text-white', text: 'text-amber-950', soft: 'text-amber-900', rule: 'border-amber-200' }
-        : c.selected
+        : c.picked
           ? { card: 'border-2 border-teal-600 bg-teal-50', mark: 'bg-teal-700 text-white', text: 'text-teal-900', soft: 'text-teal-800', rule: 'border-teal-200' }
           : { card: 'border-2 border-stone-200 bg-white hover:border-teal-500', mark: 'border-2 border-stone-300 bg-white', text: 'text-stone-900', soft: 'text-stone-500', rule: 'border-stone-200' };
       const card = document.createElement('button');
       card.className = `${CARD_LAYOUT} ${state.card}`;
       card.innerHTML = cardContent(c, {
-        corner: `<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${state.mark}">${c.selected ? (isWrong ? '!' : CHECK_ICON) : ''}</span>`,
+        corner: `<span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${state.mark}">${c.picked ? (isWrong ? '!' : CHECK_ICON) : ''}</span>`,
         caption: '1960년', captionClass: state.soft, amountClass: state.text, ruleClass: state.rule, placeClass: state.soft
       });
+      card.setAttribute('aria-pressed', String(Boolean(c.picked)));
       card.onclick = () => {
-        c.selected = !c.selected;
+        c.picked = !c.picked;
         clearActivity1Result();
         renderCountries();
       };
@@ -654,6 +664,7 @@
       }
       btn.innerHTML = `${getFlagHtml(c.id, 'w-6 h-4')}<span class="pick-name min-w-0"></span>`;
       btn.querySelector('.pick-name').textContent = c.name;
+      btn.setAttribute('aria-pressed', String(c.selected));
       btn.onclick = () => {
         c.selected = !c.selected;
         renderCountries();
@@ -668,7 +679,7 @@
     }
 
     function resetActivity1() {
-      COUNTRIES.forEach(c => { c.selected = c.isKorea; });
+      COUNTRIES.forEach(c => { c.picked = false; });
       clearActivity1Result();
       toggleHint(false);
       renderCountries();
@@ -679,9 +690,12 @@
       toggleHint(false);
       const box = document.getElementById('act1FeedbackBox');
       const choices = getActivity1Choices();
-      const wrong = choices.filter(c => c.selected && !c.targetGroup);
-      const missingCount = choices.filter(c => c.targetGroup && !c.selected).length;
+      const wrong = choices.filter(c => c.picked && !c.targetGroup);
+      const missingCount = choices.filter(c => c.targetGroup && !c.picked).length;
+      const wasSolved = isActivity1Solved;
       isActivity1Solved = wrong.length === 0 && missingCount === 0;
+      // 처음 모두 맞혔을 때만 활동 3 그래프에 그 나라들을 넣어 둔다.
+      if (isActivity1Solved && !wasSolved) COUNTRIES.forEach(c => { c.selected = c.targetGroup; });
       renderCountries();
 
       if (isActivity1Solved) {
@@ -701,9 +715,11 @@
 
     function handleFileUpload(event) {
       const file = event.target.files[0];
-      if (!file) return;
-      document.getElementById('act2FileNameDisplay').textContent = file.name;
+      event.target.value = ''; // 같은 파일을 다시 골라도 읽도록 비운다.
+      if (file) readUploadedFile(file);
+    }
 
+    function readUploadedFile(file) {
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
@@ -711,13 +727,64 @@
           const workbook = /\.csv$/i.test(file.name)
             ? XLSX.read(decodeCsvText(data), { type: 'string' })
             : XLSX.read(data, { type: 'array' });
-          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
-          parseUploadedKosisExcel(XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' }));
+          const sheets = workbook.SheetNames.map(name => workbook.Sheets[name]);
+          const isDrawn = parseUploadedKosisExcel(
+            XLSX.utils.sheet_to_json(sheets[0], { header: 1, defval: '' }),
+            [file.name, sheets.map(sheet => XLSX.utils.sheet_to_csv(sheet)).join(' ')]);
+          if (isDrawn) document.getElementById('act2FileNameDisplay').textContent = file.name;
         } catch (err) {
-          showAct2Status('파일을 읽지 못했어요. KOSIS에서 내려받은 엑셀 파일인지 확인해 주세요.', true);
+          failUpload('파일을 읽지 못했어요. KOSIS에서 내려받은 엑셀 파일인지 확인해 주세요.');
         }
       };
       reader.readAsArrayBuffer(file);
+    }
+
+    // 먼저 그린 그래프가 있으면 지우지 않고, 어느 파일의 그래프인지 알려 준다.
+    function failUpload(msg) {
+      showAct2Status(msg + (uploadedExcelData ? ' 아래는 먼저 올린 파일의 그래프예요.' : ''), true);
+      return false;
+    }
+
+    function setUpFileDrop() {
+      const box = document.getElementById('fileBox');
+      const setHighlight = isOn => box.classList.toggle('is-dragging', isOn);
+      // 상자 밖에 놓아도 브라우저가 파일을 열어 화면이 바뀌지 않게 한다.
+      ['dragover', 'drop'].forEach(type => window.addEventListener(type, e => e.preventDefault()));
+      box.addEventListener('dragover', () => setHighlight(true));
+      box.addEventListener('dragleave', () => setHighlight(false));
+      box.addEventListener('drop', e => {
+        setHighlight(false);
+        const file = e.dataTransfer.files[0];
+        if (file) readUploadedFile(file);
+      });
+    }
+
+    // 다른 통계표를 올렸으면 안내할 말을, 맞는 표이면 null을 돌려준다.
+    // 파일 이름과 표 설명을 먼저 보고, 알 수 없으면 기본 자료와 값을 견주어 본다.
+    function describeWrongTable(texts, years, countries, seriesByCountryId) {
+      const retry = '‘1인당 국민총소득(2015년 기준년가격)’ 표를 내려받아 다시 올려 주세요.';
+      const notIncome = `1인당 국민총소득이 아닌 다른 표를 올린 것 같아요. ${retry}`;
+      const nominal = `당해년가격 표를 올린 것 같아요. ${retry}`;
+      const plainTexts = texts.map(text => text.normalize('NFC').replace(/[\s_]+/g, ''));
+
+      const incomeText = plainTexts.find(text => /국민총소득|GNI|총생산|GDP/i.test(text));
+      if (incomeText && !/국민총소득|GNI/i.test(incomeText)) return notIncome;
+      const priceText = plainTexts.find(text => /당해년|기준년/.test(text));
+      if (priceText) return /기준년/.test(priceText) ? null : nominal;
+
+      const distances = { constant2015: [], nominal: [] };
+      countries.forEach(c => Object.keys(distances).forEach(mode => {
+        const known = getDefaultSeries(c.id, years, mode);
+        seriesByCountryId[c.id]?.forEach((value, i) => {
+          if (value > 0 && known[i] > 0) distances[mode].push(Math.abs(Math.log(value / known[i])));
+        });
+      }));
+      const median = list => list.length >= 3 ? list.sort((a, b) => a - b)[Math.floor(list.length / 2)] : null;
+      const fromConstant = median(distances.constant2015);
+      const fromNominal = median(distances.nominal);
+      if (fromConstant === null || fromNominal === null) return null;
+      if (fromNominal < 0.25 && fromNominal < fromConstant / 2) return nominal;
+      return Math.min(fromConstant, fromNominal) > Math.log(3) ? notIncome : null;
     }
 
     const MAX_EXTRA_COUNTRIES = 10;
@@ -731,6 +798,8 @@
       }
     }
 
+    const YEAR_CELL = /^(19[5-9]\d|20[0-3]\d)\s*(?:년|e|p|\*|잠정)?\)?$/i;
+
     // 한 줄(행 또는 열)이 연도 머리글이면 연도와 위치를 돌려준다.
     // 소득 값(예: 2,001달러)을 연도로 착각하지 않도록, 첫 연도 뒤 칸이 대부분 연도인 줄만 인정한다.
     function findYearsInLine(cells) {
@@ -741,7 +810,7 @@
       cells.forEach((cell, idx) => {
         const text = String(cell ?? '').trim();
         if (!text) return;
-        const match = text.match(/^(19[5-9]\d|20[0-3]\d)\s*(?:년|e|p|\*|잠정)?\)?$/i);
+        const match = text.match(YEAR_CELL);
         if (match || found.length > 0) filled++;
         if (!match) return;
         yearLike++;
@@ -762,10 +831,26 @@
       return best;
     }
 
-    function parseUploadedKosisExcel(rows) {
+    // 연도가 하나뿐인 표: 숫자 칸이 연도 하나만 있는 줄이 있다.
+    function hasSingleYear(lines) {
+      return lines.slice(0, 20).some(line => {
+        const numbers = Array.from(line || []).map(cell => String(cell ?? '').trim()).filter(text => /^[\d,.]+/.test(text));
+        return numbers.length === 1 && YEAR_CELL.test(numbers[0]);
+      });
+    }
+
+    // 이름이 꼭 같은 나라를 먼저 찾아, '프랑스령 폴리네시아'를 '프랑스'로 읽지 않게 한다.
+    function findBuiltInCountry(leadingCells, countries, isExact) {
+      const names = leadingCells.map(text => text.replace(/\s+/g, '').replace(/\d+\)$/, ''));
+      return countries.find(c => c.aliases.map(alias => alias.replace(/\s+/g, '')).some(alias => names.some(name => isExact
+        ? name === alias || name.startsWith(alias + '(')
+        : alias.length >= 3 && name.includes(alias) && !name.includes(alias + '령'))));
+    }
+
+    // 그래프를 그렸으면 true, 그리지 못했으면 false를 돌려준다.
+    function parseUploadedKosisExcel(rows, texts) {
       if (!rows || rows.length === 0) {
-        showAct2Status('파일이 비어 있어요. KOSIS에서 다시 내려받아 주세요.', true);
-        return;
+        return failUpload('파일이 비어 있어요. KOSIS에서 다시 내려받아 주세요.');
       }
 
       // 연도가 가로로 놓인 표와 세로로 놓인 표(행렬전환)를 모두 살펴 연도가 더 많이 잡히는 쪽을 쓴다.
@@ -779,8 +864,10 @@
       }
 
       if (header.rowIndex === -1) {
-        showAct2Status('파일에서 연도를 찾지 못했어요. KOSIS에서 내려받은 파일인지 확인해 주세요.', true);
-        return;
+        if (hasSingleYear(rows) || hasSingleYear(transposed)) {
+          return failUpload('한 해의 자료만 들어 있어요. 조회설정에서 시점을 1960~2025년으로 골라 다시 내려받아 주세요.');
+        }
+        return failUpload('파일에서 연도를 찾지 못했어요. KOSIS에서 내려받은 파일인지 확인해 주세요.');
       }
 
       const headerRowIndex = header.rowIndex;
@@ -795,12 +882,15 @@
       const extraPalette = ['#0284c7', '#7c3aed', '#059669', '#e11d48', '#d97706', '#4f46e5', '#0d9488', '#b45309'];
       const ignoreRowKeywords = ['계', '합계', '평균', '세계', '주:', '출처', '단위', '통계표', '항목', '분류', '자료', '주석', '데이터', '아시아', '유럽', '아프리카', '아메리카', '오세아니아', '북아메리카', '남아메리카', '중남미'];
 
+      const getLeadingCells = row => (row || [])
+        .slice(0, firstYearCol > 0 ? Math.min(4, firstYearCol) : 3)
+        .map(x => String(x ?? '').trim())
+        .filter(x => x && x !== '데이터');
+      const exactIds = new Set(rows.slice(headerRowIndex + 1)
+        .map(row => findBuiltInCountry(getLeadingCells(row), builtInCountries, true)?.id));
+
       for (let r = headerRowIndex + 1; r < rows.length; r++) {
-        const maxLeadCol = firstYearCol > 0 ? Math.min(4, firstYearCol) : 3;
-        const leadingCells = (rows[r] || [])
-          .slice(0, maxLeadCol)
-          .map(x => String(x ?? '').trim())
-          .filter(x => x && x !== '데이터');
+        const leadingCells = getLeadingCells(rows[r]);
         if (leadingCells.length === 0) continue;
 
         const values = yearColumns.map(yCol => {
@@ -811,17 +901,9 @@
         });
         if (!values.some(v => v !== null)) continue;
 
-        let matchedCountry = builtInCountries.find(country =>
-          !seriesByCountryId[country.id] && leadingCells.some(cellText => {
-            const normalized = cellText.replace(/\s+/g, '');
-            return country.aliases.some(alias => {
-              const normAlias = alias.replace(/\s+/g, '');
-              return normalized === normAlias ||
-                normalized.startsWith(normAlias + '(') ||
-                (normAlias.length >= 3 && normalized.includes(normAlias));
-            });
-          })
-        );
+        const remaining = builtInCountries.filter(c => !seriesByCountryId[c.id]);
+        let matchedCountry = findBuiltInCountry(leadingCells, remaining, true)
+          || findBuiltInCountry(leadingCells, remaining.filter(c => !exactIds.has(c.id)), false);
 
         if (!matchedCountry) {
           const candidateName = leadingCells[leadingCells.length - 1];
@@ -850,8 +932,7 @@
       }
 
       if (matchedCountries.length === 0) {
-        showAct2Status('파일에서 나라를 찾지 못했어요. 조회설정에서 나라를 골랐는지 확인해 주세요.', true);
-        return;
+        return failUpload('파일에서 나라를 찾지 못했어요. 조회설정에서 나라를 골랐는지 확인해 주세요.');
       }
 
       // 나라를 고르지 않고 전체를 내려받은 파일이면 수업에서 다루는 나라만 쓴다.
@@ -859,9 +940,11 @@
       const extraCountries = hasTooMany ? [] : newCustomCountries;
 
       if (matchedCountries.every(c => newCustomCountries.includes(c) && hasTooMany)) {
-        showAct2Status('파일에서 수업에 나오는 나라를 찾지 못했어요. KOSIS에서 내려받은 파일인지 확인해 주세요.', true);
-        return;
+        return failUpload('파일에서 수업에 나오는 나라를 찾지 못했어요. KOSIS에서 내려받은 파일인지 확인해 주세요.');
       }
+
+      const wrongTable = describeWrongTable(texts, years, builtInCountries, seriesByCountryId);
+      if (wrongTable) return failUpload(wrongTable);
 
       // 이전 파일에서 추가된 나라를 지우고 이번 파일의 나라로 바꾼다.
       COUNTRIES.splice(0, COUNTRIES.length, ...builtInCountries, ...extraCountries);
@@ -875,6 +958,7 @@
 
       renderAct2Chart();
       renderCountries();
+      return true;
     }
 
     function showAct2Status(msg, isError) {
@@ -1101,6 +1185,8 @@
 
     function drawLineChart(name, years, datasets) {
       const canvas = document.getElementById(`${name}Chart`);
+      // 나라가 많으면 금액 목록(한 줄 약 19px)이 다 보이도록 그래프를 높인다.
+      canvas.parentElement.style.minHeight = `${60 + datasets.length * 19}px`;
       const hasRoomForLabels = canvas.parentElement.clientWidth >= 460;
       renderLegend(document.getElementById(`${name}Legend`), datasets, !hasRoomForLabels && datasets.length > 0);
       const font = { family: LABEL_FONT, size: 14 };
@@ -1182,6 +1268,7 @@
 
     window.onload = function() {
       renderStaticParts();
+      setUpFileDrop();
       switchTab(1);
     };
   </script>
