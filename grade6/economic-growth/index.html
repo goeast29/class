@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장</title>
+  
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
+      background-color: #FAF8F5;
+      color: #1C1917;
+      word-break: keep-all;
+    }
+    .tab-transition {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card-transition {
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .card-transition:hover {
+      transform: translateY(-2px);
+    }
+    .flag-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 4px;
+      box-shadow: 0 0 0 1px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-6 px-4 sm:px-6 lg:px-8">
+
+  <div class="max-w-6xl mx-auto space-y-6">
+
+    
+    <header class="bg-white rounded-3xl border border-stone-200/90 shadow-sm overflow-hidden">
+      <div class="h-2 bg-gradient-to-r from-teal-700 via-teal-600 to-amber-500"></div>
+      <div class="p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-700 text-white shadow-sm">
+              초등학교 6학년 2학기 사회
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-teal-50 text-teal-900 border border-teal-200">
+              2. 시장경제와 국가 간 거래 · (2) 경제성장과 우리 생활
+            </span>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+              통계 기준: 2015년 기준년가격 (단위: 미 달러)
+            </span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장
+          </h1>
+          <p class="text-stone-600 text-sm sm:text-base leading-relaxed">
+            1960년대 우리나라와 출발선이 비슷했던 나라들을 찾아보고, 오늘날까지 경제성장이 어떻게 달라졌는지 단계별로 탐구해 봅시다.
+          </p>
+        </div>
+        <div class="shrink-0 bg-stone-50 border border-stone-200 rounded-2xl px-4 py-3 text-right">
+          <div class="text-xs font-medium text-stone-500">1960년 대한민국 기준</div>
+          <div class="text-xl font-extrabold text-teal-800 mt-1 flex items-center justify-end gap-2">
+            <span id="headerKoreaFlag"></span>
+            <span>1,177 달러</span>
+          </div>
+          <div class="text-[11px] text-stone-500 mt-0.5">1인당 국민총소득</div>
+        </div>
+      </div>
+
+      
+      <nav class="bg-stone-100/80 border-t border-stone-200 px-4 sm:px-8 py-3" aria-label="수업 활동 단계 탭">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button type="button" id="tabBtn1" onclick="switchTab(1)"
+            class="tab-transition flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-teal-700 text-white shadow-sm">
+            <span class="w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-extrabold">1</span>
+            <span>활동 1. 비슷한 출발선 나라 찾기</span>
+          </button>
+          <button type="button" id="tabBtn2" onclick="switchTab(2)"
+            class="tab-transition flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-white text-stone-600 hover:bg-stone-50 border border-stone-200/80">
+            <span class="w-6 h-6 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-extrabold">2</span>
+            <span>활동 2. 엑셀 자료 올리고 그래프 보기</span>
+          </button>
+          <button type="button" id="tabBtn3" onclick="switchTab(3)"
+            class="tab-transition flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-white text-stone-600 hover:bg-stone-50 border border-stone-200/80">
+            <span class="w-6 h-6 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-extrabold">3</span>
+            <span>활동 3. 여러 나라와 성장 비교하기</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    
+    <main id="tabPanel1" class="space-y-6">
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/90">
+        
+        <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-6 border-b border-stone-100">
+          <div class="space-y-2.5">
+            <div class="flex flex-wrap items-center gap-3">
+              <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900">
+                활동 1. 1960년 우리나라와 출발선이 비슷했던 나라 고르기
+              </h2>
+
+              
+              <div class="relative inline-block group">
+                <button type="button" id="hintToggleBtn" onclick="toggleHintBox()"
+                  class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 transition cursor-pointer">
+                  <span class="w-5 h-5 rounded-full bg-amber-500 text-white inline-flex items-center justify-center text-xs font-extrabold">?</span>
+                  <span>비슷한 나라를 고르는 기준 힌트</span>
+                </button>
+
+                
+                <div id="hintPopover"
+                  class="hidden group-hover:block absolute left-0 sm:left-auto sm:right-0 lg:left-0 mt-2 w-80 sm:w-96 p-4 rounded-2xl bg-stone-900 text-white text-xs sm:text-sm leading-relaxed shadow-xl z-30 border border-stone-700">
+                  <div class="font-bold text-amber-300 mb-1.5 flex items-center gap-1.5">
+                    <span>💡 비슷한 출발선 나라를 고르는 기준</span>
+                  </div>
+                  <p class="text-stone-200 mb-2">
+                    1960년 <strong>대한민국의 1인당 국민총소득은 1,177달러</strong>였습니다.
+                  </p>
+                  <ul class="list-disc list-inside space-y-1 text-stone-200">
+                    <li><strong class="text-teal-300">선택할 나라 (총 8개국)</strong>: 대한민국(1,177달러)을 포함하여, 당시 <strong>1,000달러-4,000달러 사이</strong>로 우리나라와 비슷했거나 조금 더 높았던 중위권 7개 나라를 찾아보세요.</li>
+                    <li><strong class="text-rose-300">제외할 나라</strong>: 1960년에 이미 <strong>6,000달러 이상</strong>이던 부유한 선진국이나 <strong>400달러 이하</strong>로 소득이 너무 낮았던 나라는 제외합니다.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <p class="text-sm sm:text-base text-stone-600 leading-relaxed">
+              아래 14개 나라의 금액은 모두 <strong>1960년 1인당 국민총소득(2015년 기준년가격)</strong>입니다.<br class="hidden sm:inline" />
+              카드를 클릭하여 <strong>대한민국을 포함한 탐구 대상 8개 나라</strong>를 직접 선택해 보세요.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <span id="act1SelectedCountBadge" class="px-3.5 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-800 border border-teal-200">
+              현재 선택: 1개국
+            </span>
+            <button type="button" onclick="checkActivity1Selection()"
+              class="px-5 py-2.5 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">
+              내가 고른 나라 확인하기
+            </button>
+            <button type="button" onclick="clearAllSelections()"
+              class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              전체 선택 해제
+            </button>
+          </div>
+        </div>
+
+        
+        <div id="act1CountryGrid" class="mt-6 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          
+        </div>
+
+        
+        <div id="act1FeedbackBox" class="mt-6 hidden rounded-2xl p-5 text-sm sm:text-base"></div>
+      </section>
+    </main>
+
+    
+    <main id="tabPanel2" class="space-y-6 hidden">
+      
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/90">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <span class="text-xs font-bold text-teal-700 uppercase tracking-wider">국가통계포털 자료 찾기 안내</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900 mt-1">
+              활동 2. KOSIS에서 1960-2025년 엑셀 자료 내려받아 올리기
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 mt-1">
+              아래 <strong>5단계 순서</strong>를 따라 국가통계포털(KOSIS)에서 8개 나라의 1인당 국민총소득 표를 엑셀 파일로 내려받은 뒤 아래 상자에 올려주세요.
+            </p>
+          </div>
+          <a href="https://kosis.kr/" target="_blank" rel="noopener noreferrer"
+            class="shrink-0 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">
+            <span>국가통계포털(KOSIS) 열기</span>
+            <span>↗</span>
+          </a>
+        </div>
+
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5 mb-6">
+          <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-700 text-white mb-2.5">1단계</span>
+              <h3 class="font-bold text-stone-900 text-base">KOSIS 접속</h3>
+              <p class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                <strong>KOSIS(국가통계포털)</strong> 누리집에 접속합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-700 text-white mb-2.5">2단계</span>
+              <h3 class="font-bold text-stone-900 text-base">국제통계 메뉴 이동</h3>
+              <p class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                상단 메뉴에서 <strong>국제·북한통계 - 국제통계</strong>를 차례대로 클릭합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-700 text-white mb-2.5">3단계</span>
+              <h3 class="font-bold text-stone-900 text-base">국민계정 분류 열기</h3>
+              <p class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                목록에서 <strong>국가통계연감(국제통계연감) - 국민계정</strong>을 클릭합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-stone-50 border border-stone-200/90 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold bg-teal-700 text-white mb-2.5">4단계</span>
+              <h3 class="font-bold text-stone-900 text-base">통계표 선택</h3>
+              <p class="text-xs sm:text-sm text-stone-600 mt-1 leading-relaxed">
+                <strong>1인당 국민총소득(2015년 기준년가격)</strong> 통계표를 클릭합니다.
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-amber-50/70 border border-amber-200 rounded-2xl p-4 flex flex-col justify-between">
+            <div>
+              <span class="inline-block px-2.5 py-1 rounded-lg text-xs font-extrabold bg-amber-600 text-white mb-2.5">5단계</span>
+              <h3 class="font-bold text-stone-900 text-base">조회설정 및 다운로드</h3>
+              <p class="text-xs sm:text-sm text-stone-700 mt-1 leading-relaxed">
+                오른쪽 위 <strong>'조회설정'</strong>에서 <strong>국가별(8개국)</strong>, <strong>시점(1960-2025년)</strong> 선택 후 엑셀로 내려받습니다.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        
+        <div id="act2TargetBadgeBar" class="bg-stone-50 border border-stone-200 rounded-2xl p-4 mb-6 flex flex-wrap items-center gap-2">
+          
+        </div>
+
+        
+        <label class="flex flex-col items-center justify-center border-2 border-dashed border-teal-400 bg-teal-50/40 hover:bg-teal-50/80 rounded-2xl p-8 cursor-pointer transition text-center">
+          <div class="w-12 h-12 rounded-2xl bg-teal-700 text-white flex items-center justify-center text-xl font-bold mb-3 shadow-sm">
+            📂
+          </div>
+          <span class="text-base sm:text-lg font-extrabold text-teal-900">
+            내려받은 KOSIS 엑셀 파일 업로드하기 (.xlsx, .xls, .csv)
+          </span>
+          <span id="act2FileNameDisplay" class="text-xs sm:text-sm text-stone-500 mt-1.5">
+            이 상자를 클릭하여 컴퓨터에 저장된 엑셀 파일을 선택하세요
+          </span>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleFileUpload(event)" />
+        </label>
+
+        <p id="act2StatusMsg" class="text-sm font-semibold mt-3 hidden"></p>
+      </section>
+
+      
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/90">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-stone-900">
+              내가 업로드한 엑셀 자료 꺾은선 그래프
+            </h3>
+            <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+              위에서 업로드한 KOSIS 엑셀 파일의 데이터만 해석하여 그래프로 나타냅니다.
+            </p>
+          </div>
+          <button type="button" id="goToAct3Btn" onclick="switchTab(3)"
+            class="hidden px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm transition">
+            활동 3에서 다른 나라들과 함께 비교하기 →
+          </button>
+        </div>
+
+        
+        <div id="act2EmptyPlaceholder" class="bg-stone-50 border border-stone-200 rounded-2xl p-12 text-center space-y-2">
+          <div class="text-3xl">📊</div>
+          <div class="text-base font-bold text-stone-800">
+            아직 업로드된 엑셀 파일이 없습니다
+          </div>
+          <p class="text-xs sm:text-sm text-stone-500 max-w-lg mx-auto leading-relaxed">
+            활동 2의 그래프는 여러분이 직접 내려받은 KOSIS 엑셀 파일을 업로드했을 때만 나타납니다. 위 업로드 상자를 눌러 엑셀 파일을 올려보세요.
+          </p>
+        </div>
+
+        
+        <div id="act2ChartWrapper" class="hidden space-y-4">
+          <div id="act2UploadedCountriesBar" class="flex flex-wrap items-center gap-2 text-xs">
+            
+          </div>
+          <div class="relative h-96 w-full">
+            <canvas id="act2Chart"></canvas>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    
+    <main id="tabPanel3" class="space-y-6 hidden">
+      <section class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-stone-200/90">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-stone-100">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-stone-900">
+              활동 3. 세계 여러 나라와 대한민국의 경제성장 과정 비교하기
+            </h2>
+            <p class="text-sm sm:text-base text-stone-600 mt-1 leading-relaxed">
+              활동 1의 나라들을 다시 불러와 <strong>업로드한 엑셀 자료</strong>와 <strong>기본 예시 자료(일본, 프랑스, 미국, 중국, 인도 등 포함)</strong>를 함께 그래프로 비교해 볼 수 있습니다.<br class="hidden sm:inline" />
+              카드를 눌러 그래프에 나타낼 나라를 자유롭게 켜고 꺼 보세요.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 shrink-0">
+            <button type="button" onclick="selectTargetEightInAct3()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">
+              탐구 대상 8개국 선택
+            </button>
+            <button type="button" onclick="selectAllFourteenInAct3()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition">
+              14개국 전체 선택
+            </button>
+            <button type="button" onclick="clearAllSelections()"
+              class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+              전체 선택 해제
+            </button>
+          </div>
+        </div>
+
+        
+        <div id="act3CountryGrid" class="mt-5 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3.5">
+          
+        </div>
+
+        
+        <div class="mt-8 pt-6 border-t border-stone-200/80">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4">
+            <div>
+              <h3 id="act3ChartTitle" class="text-lg font-extrabold text-stone-900">
+                1960-2025년 1인당 국민총소득 변화 꺾은선 그래프 (2015년 기준년가격)
+              </h3>
+              <p class="text-xs text-stone-500 mt-0.5">
+                출처: <a href="https://kosis.kr/statHtml/statHtml.do?sso=ok&amp;returnurl=https%3A%2F%2Fkosis.kr%3A443%2FstatHtml%2FstatHtml.do%3Fconn_path%3DI4%26list_id%3DZTIT_I%26tblId%3DDT_2KAA902%26vw_cd%3DMT_RTITLE%26lang_mode%3Dko%26orgId%3D101%26" target="_blank" rel="noopener noreferrer" class="underline hover:text-teal-700 font-semibold">KOSIS 2015년 기준년가격(DT_2KAA902)</a> · <a href="https://kosis.kr/statHtml/statHtml.do?orgId=101&amp;tblId=DT_2AS017&amp;conn_path=I2" target="_blank" rel="noopener noreferrer" class="underline hover:text-teal-700 font-semibold">KOSIS 당해년가격(DT_2AS017)</a> · <a href="https://data.worldbank.org/indicator/NY.GNP.PCAP.KD" target="_blank" rel="noopener noreferrer" class="underline hover:text-teal-700 font-semibold">World Bank 국민계정</a>
+              </p>
+            </div>
+
+            
+            <div class="inline-flex flex-wrap items-center gap-1.5 bg-stone-100 p-1.5 rounded-2xl border border-stone-200">
+              <button type="button" id="modeBtnConstant" onclick="setAct3PriceMode('constant2015')"
+                class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white shadow-sm transition">
+                📊 2015년 기준년가격 (KOSIS 기본 자료)
+              </button>
+              <button type="button" id="modeBtnNominal" onclick="setAct3PriceMode('nominal')"
+                class="px-3.5 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-white/80 transition">
+                💱 당해년가격 (그해 가격 기준 자료)
+              </button>
+            </div>
+          </div>
+
+          
+          <div id="act3PriceModeNote" class="mb-4 rounded-2xl p-4 bg-stone-50 border border-stone-200/90 text-xs sm:text-sm text-stone-700 leading-relaxed">
+            <strong>💡 2015년 기준년가격 안내:</strong> 시대에 따라 달라지는 물가와 돈의 가치 차이를 2015년 기준으로 똑같이 맞추어, 각 나라의 경제가 실제로 얼마나 성장했는지 비교한 자료입니다.
+          </div>
+
+          <div id="act3EmptyNotice" class="bg-stone-50 border border-stone-200 rounded-2xl p-8 text-center text-stone-600 text-sm mb-4 hidden">
+            현재 선택된 나라가 없습니다. 위 나라 카드를 클릭하거나 <strong>'탐구 대상 8개국 선택'</strong> 버튼을 눌러 그래프를 확인해 보세요.
+          </div>
+
+          <div class="relative h-[420px] w-full">
+            <canvas id="act3Chart"></canvas>
+          </div>
+
+          
+          <div class="mt-6 bg-amber-50/70 border border-amber-200/90 rounded-2xl p-5">
+            <h4 class="font-extrabold text-amber-900 text-sm sm:text-base mb-2">
+              📝 그래프를 보고 함께 생각해 보기
+            </h4>
+            <ul class="list-disc list-inside text-xs sm:text-sm text-amber-950 space-y-1.5 leading-relaxed">
+              <li>1960년에 우리나라(1,177달러)와 비슷하거나 더 높았던 나라(필리핀, 이란, 칠레, 에콰도르, 페루, 콩고, 남아공)와 비교했을 때, 오늘날 대한민국의 1인당 국민총소득은 어떻게 달라졌나요?</li>
+              <li>1960년에 이미 훨씬 잘살았던 일본(6,250달러), 프랑스(9,720달러) 같은 나라들과 오늘날 우리나라의 1인당 국민총소득 차이는 어떻게 변했나요?</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    
+
+    const FLAG_SVGS = {
+      kr: `<svg viewBox="-36 -24 72 48" class="w-full h-full"><rect x="-36" y="-24" width="72" height="48" fill="#FFFFFF"/><g transform="rotate(33.6900675)"><circle cx="0" cy="0" r="12" fill="#CD2E3A"/><path d="M -12,0 A 12,12 0 0,0 12,0 A 6,6 0 0,0 0,0 A 6,6 0 0,1 -12,0 Z" fill="#0047A0"/></g><g transform="rotate(-56.3099325)" fill="#000000"><rect x="-6" y="-20" width="12" height="2"/><rect x="-6" y="-23" width="12" height="2"/><rect x="-6" y="-26" width="12" height="2"/><rect x="-6" y="18" width="5.5" height="2"/><rect x="0.5" y="18" width="5.5" height="2"/><rect x="-6" y="21" width="5.5" height="2"/><rect x="0.5" y="21" width="5.5" height="2"/><rect x="-6" y="24" width="5.5" height="2"/><rect x="0.5" y="24" width="5.5" height="2"/></g><g transform="rotate(56.3099325)" fill="#000000"><rect x="-6" y="-20" width="5.5" height="2"/><rect x="0.5" y="-20" width="5.5" height="2"/><rect x="-6" y="-23" width="12" height="2"/><rect x="-6" y="-26" width="5.5" height="2"/><rect x="0.5" y="-26" width="5.5" height="2"/><rect x="-6" y="18" width="12" height="2"/><rect x="-6" y="21" width="5.5" height="2"/><rect x="0.5" y="21" width="5.5" height="2"/><rect x="-6" y="24" width="12" height="2"/></g></svg>`,
+      ph: `<svg viewBox="0 0 54 36" class="w-full h-full"><rect width="54" height="18" fill="#0038A8"/><rect y="18" width="54" height="18" fill="#CE1126"/><polygon points="0,0 26,18 0,36" fill="#FFFFFF"/><g transform="translate(11,18) rotate(0)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(45)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(90)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(135)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(180)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(225)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(270)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><g transform="translate(11,18) rotate(315)"><polygon points="0,-6.8 0.9,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="-1.4,-6.1 -0.3,-2.5 -0.9,-2.5" fill="#FCD116"/><polygon points="1.4,-6.1 0.9,-2.5 0.3,-2.5" fill="#FCD116"/></g><circle cx="11" cy="18" r="3.2" fill="#FCD116"/><polygon points="5.49,5.05 4.37,6.29 5.21,7.74 3.68,7.06 2.56,8.30 2.74,6.64 1.21,5.96 2.85,5.61 3.02,3.95 3.86,5.40" fill="#FCD116"/><polygon points="5.49,30.95 3.86,30.60 3.02,32.05 2.85,30.39 1.21,30.04 2.74,29.36 2.56,27.70 3.68,28.94 5.21,28.26 4.37,29.71" fill="#FCD116"/><polygon points="23.50,18.00 21.91,18.52 21.91,20.19 20.93,18.84 19.34,19.35 20.32,18.00 19.34,16.65 20.93,17.16 21.91,15.81 21.91,17.48" fill="#FCD116"/></svg>`,
+      cd: `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="36" height="24" fill="#FBDE4A"/><polygon points="0,0 24,0 0,24" fill="#009543"/><polygon points="36,0 36,24 12,24" fill="#DC241F"/></svg>`,
+      ir: `<svg viewBox="0 0 54 36" class="w-full h-full"><rect width="54" height="12" fill="#239F40"/><rect y="12" width="54" height="12" fill="#FFFFFF"/><rect y="24" width="54" height="12" fill="#DA0000"/><rect x="1.20" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="1.20" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="4.30" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="4.30" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="7.40" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="7.40" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="10.50" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="10.50" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="13.60" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="13.60" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="16.70" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="16.70" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="19.80" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="19.80" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="22.90" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="22.90" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="26.00" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="26.00" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="29.10" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="29.10" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="32.20" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="32.20" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="35.30" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="35.30" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="38.40" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="38.40" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="41.50" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="41.50" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="44.60" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="44.60" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="47.70" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="47.70" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="50.80" y="10.4" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><rect x="50.80" y="24.5" width="2.2" height="1.1" fill="#FFFFFF" opacity="0.95"/><g transform="translate(27,18)" fill="#DA0000"><path d="M 0,-5.2 L 0.55,-3.8 L 0.55,4.2 L 1.4,4.8 L -1.4,4.8 L -0.55,4.2 L -0.55,-3.8 Z"/><path d="M -0.8,-4.2 C -4.6,-3.5 -5.4,1.5 -1.2,4.2 C -3.6,1.6 -3.1,-2.2 -0.6,-3.4 Z"/><path d="M 0.8,-4.2 C 4.6,-3.5 5.4,1.5 1.2,4.2 C 3.6,1.6 3.1,-2.2 0.6,-3.4 Z"/><path d="M -1.8,-3.3 C -6.2,-1.8 -6.0,2.8 -1.6,4.5 C -4.6,2.2 -4.5,-1.2 -1.5,-2.5 Z"/><path d="M 1.8,-3.3 C 6.2,-1.8 6.0,2.8 1.6,4.5 C 4.6,2.2 4.5,-1.2 1.5,-2.5 Z"/><path d="M -2.2,-5.2 Q -1.1,-6.3 0,-5.1 Q 1.1,-6.3 2.2,-5.2" fill="none" stroke="#DA0000" stroke-width="0.75" stroke-linecap="round"/></g></svg>`,
+      ec: `<svg viewBox="0 0 54 36" class="w-full h-full"><rect width="54" height="18" fill="#FFD100"/><rect y="18" width="54" height="9" fill="#0072CE"/><rect y="27" width="54" height="9" fill="#EF3340"/><g transform="translate(27,18)"><path d="M -6.5,1 L -2,4.5 M 6.5,1 L 2,4.5" stroke="#EF3340" stroke-width="1.2"/><path d="M -7,-0.5 L -2,3.5 M 7,-0.5 L 2,3.5" stroke="#FFD100" stroke-width="1.2"/><path d="M -5.5,-5.8 Q -2.5,-4.5 -0.8,-5.2 L 0,-6.8 L 0.8,-5.2 Q 2.5,-4.5 5.5,-5.8 Q 3.5,-3.5 1.2,-3.8 L -1.2,-3.8 Q -3.5,-3.5 -5.5,-5.8 Z" fill="#3E2723"/><ellipse cx="0" cy="0.2" rx="3.8" ry="4.8" fill="#87CEEB" stroke="#D4AF37" stroke-width="0.9"/><path d="M -3.5,1.2 L -1.2,-1.2 L 1.2,0.5 L 2.8,-0.8 L 3.5,1.2 L 3.2,3.6 L -3.2,3.6 Z" fill="#2E7D32"/><polygon points="-1.2,-1.2 -0.4,-0.3 -2.0,-0.3" fill="#FFFFFF"/><path d="M -2.6,3.5 Q 0,4.8 2.6,3.5 L 1.8,4.6 Q 0,5.2 -1.8,4.6 Z" fill="#0277BD"/><circle cx="0" cy="-2.4" r="0.9" fill="#FFD100"/></g></svg>`,
+      pe: `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="12" height="24" fill="#D91023"/><rect x="12" width="12" height="24" fill="#FFFFFF"/><rect x="24" width="12" height="24" fill="#D91023"/></svg>`,
+      cl: `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="36" height="12" fill="#FFFFFF"/><rect y="12" width="36" height="12" fill="#D52B1E"/><rect width="12" height="12" fill="#0039A6"/><polygon points="6.00,2.80 6.72,5.01 9.04,5.01 7.16,6.38 7.88,8.59 6.00,7.22 4.12,8.59 4.84,6.38 2.96,5.01 5.28,5.01" fill="#FFFFFF"/></svg>`,
+      za: `<svg viewBox="0 0 54 36" class="w-full h-full"><defs><clipPath id="zaClip"><rect width="54" height="36"/></clipPath><clipPath id="zaTri"><polygon points="0,0 27,18 0,36"/></clipPath></defs><g clip-path="url(#zaClip)"><rect width="54" height="18" fill="#E03C31"/><rect y="18" width="54" height="18" fill="#001489"/><path d="M 0,0 L 27,18 L 0,36 M 27,18 L 54,18" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linejoin="miter"/><polygon points="0,0 27,18 0,36" fill="#000000"/><polygon points="0,0 27,18 0,36" fill="none" stroke="#FFB81C" stroke-width="4.8" clip-path="url(#zaTri)"/><path d="M 0,0 L 27,18 L 0,36 M 27,18 L 54,18" fill="none" stroke="#007749" stroke-width="7.2" stroke-linejoin="miter"/></g></svg>`,
+      jp: `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="36" height="24" fill="#FFFFFF"/><circle cx="18" cy="12" r="7.2" fill="#BC002D"/></svg>`,
+      fr: `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="12" height="24" fill="#002654"/><rect x="12" width="12" height="24" fill="#FFFFFF"/><rect x="24" width="12" height="24" fill="#ED2939"/></svg>`,
+      gb: `<svg viewBox="0 0 60 30" class="w-full h-full"><defs><clipPath id="gbClip"><rect width="60" height="30"/></clipPath><clipPath id="gbDiag"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath></defs><g clip-path="url(#gbClip)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 L60,30 M60,0 L0,30" stroke="#FFFFFF" stroke-width="6"/><path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#gbDiag)" stroke="#C8102E" stroke-width="4"/><path d="M30,0 V30 M0,15 H60" stroke="#FFFFFF" stroke-width="10"/><path d="M30,0 V30 M0,15 H60" stroke="#C8102E" stroke-width="6"/></g></svg>`,
+      us: `<svg viewBox="0 0 190 130" class="w-full h-full"><rect width="190" height="130" fill="#B22234"/><rect y="10" width="190" height="10" fill="#FFFFFF"/><rect y="30" width="190" height="10" fill="#FFFFFF"/><rect y="50" width="190" height="10" fill="#FFFFFF"/><rect y="70" width="190" height="10" fill="#FFFFFF"/><rect y="90" width="190" height="10" fill="#FFFFFF"/><rect y="110" width="190" height="10" fill="#FFFFFF"/><rect width="76" height="70" fill="#3C3B6E"/><polygon points="6.30,3.90 7.00,6.04 9.25,6.04 7.43,7.37 8.12,9.51 6.30,8.18 4.48,9.51 5.17,7.37 3.35,6.04 5.60,6.04" fill="#FFFFFF"/><polygon points="18.90,3.90 19.60,6.04 21.85,6.04 20.03,7.37 20.72,9.51 18.90,8.18 17.08,9.51 17.77,7.37 15.95,6.04 18.20,6.04" fill="#FFFFFF"/><polygon points="31.50,3.90 32.20,6.04 34.45,6.04 32.63,7.37 33.32,9.51 31.50,8.18 29.68,9.51 30.37,7.37 28.55,6.04 30.80,6.04" fill="#FFFFFF"/><polygon points="44.10,3.90 44.80,6.04 47.05,6.04 45.23,7.37 45.92,9.51 44.10,8.18 42.28,9.51 42.97,7.37 41.15,6.04 43.40,6.04" fill="#FFFFFF"/><polygon points="56.70,3.90 57.40,6.04 59.65,6.04 57.83,7.37 58.52,9.51 56.70,8.18 54.88,9.51 55.57,7.37 53.75,6.04 56.00,6.04" fill="#FFFFFF"/><polygon points="69.30,3.90 70.00,6.04 72.25,6.04 70.43,7.37 71.12,9.51 69.30,8.18 67.48,9.51 68.17,7.37 66.35,6.04 68.60,6.04" fill="#FFFFFF"/><polygon points="12.60,10.90 13.30,13.04 15.55,13.04 13.73,14.37 14.42,16.51 12.60,15.18 10.78,16.51 11.47,14.37 9.65,13.04 11.90,13.04" fill="#FFFFFF"/><polygon points="25.20,10.90 25.90,13.04 28.15,13.04 26.33,14.37 27.02,16.51 25.20,15.18 23.38,16.51 24.07,14.37 22.25,13.04 24.50,13.04" fill="#FFFFFF"/><polygon points="37.80,10.90 38.50,13.04 40.75,13.04 38.93,14.37 39.62,16.51 37.80,15.18 35.98,16.51 36.67,14.37 34.85,13.04 37.10,13.04" fill="#FFFFFF"/><polygon points="50.40,10.90 51.10,13.04 53.35,13.04 51.53,14.37 52.22,16.51 50.40,15.18 48.58,16.51 49.27,14.37 47.45,13.04 49.70,13.04" fill="#FFFFFF"/><polygon points="63.00,10.90 63.70,13.04 65.95,13.04 64.13,14.37 64.82,16.51 63.00,15.18 61.18,16.51 61.87,14.37 60.05,13.04 62.30,13.04" fill="#FFFFFF"/><polygon points="6.30,17.90 7.00,20.04 9.25,20.04 7.43,21.37 8.12,23.51 6.30,22.18 4.48,23.51 5.17,21.37 3.35,20.04 5.60,20.04" fill="#FFFFFF"/><polygon points="18.90,17.90 19.60,20.04 21.85,20.04 20.03,21.37 20.72,23.51 18.90,22.18 17.08,23.51 17.77,21.37 15.95,20.04 18.20,20.04" fill="#FFFFFF"/><polygon points="31.50,17.90 32.20,20.04 34.45,20.04 32.63,21.37 33.32,23.51 31.50,22.18 29.68,23.51 30.37,21.37 28.55,20.04 30.80,20.04" fill="#FFFFFF"/><polygon points="44.10,17.90 44.80,20.04 47.05,20.04 45.23,21.37 45.92,23.51 44.10,22.18 42.28,23.51 42.97,21.37 41.15,20.04 43.40,20.04" fill="#FFFFFF"/><polygon points="56.70,17.90 57.40,20.04 59.65,20.04 57.83,21.37 58.52,23.51 56.70,22.18 54.88,23.51 55.57,21.37 53.75,20.04 56.00,20.04" fill="#FFFFFF"/><polygon points="69.30,17.90 70.00,20.04 72.25,20.04 70.43,21.37 71.12,23.51 69.30,22.18 67.48,23.51 68.17,21.37 66.35,20.04 68.60,20.04" fill="#FFFFFF"/><polygon points="12.60,24.90 13.30,27.04 15.55,27.04 13.73,28.37 14.42,30.51 12.60,29.18 10.78,30.51 11.47,28.37 9.65,27.04 11.90,27.04" fill="#FFFFFF"/><polygon points="25.20,24.90 25.90,27.04 28.15,27.04 26.33,28.37 27.02,30.51 25.20,29.18 23.38,30.51 24.07,28.37 22.25,27.04 24.50,27.04" fill="#FFFFFF"/><polygon points="37.80,24.90 38.50,27.04 40.75,27.04 38.93,28.37 39.62,30.51 37.80,29.18 35.98,30.51 36.67,28.37 34.85,27.04 37.10,27.04" fill="#FFFFFF"/><polygon points="50.40,24.90 51.10,27.04 53.35,27.04 51.53,28.37 52.22,30.51 50.40,29.18 48.58,30.51 49.27,28.37 47.45,27.04 49.70,27.04" fill="#FFFFFF"/><polygon points="63.00,24.90 63.70,27.04 65.95,27.04 64.13,28.37 64.82,30.51 63.00,29.18 61.18,30.51 61.87,28.37 60.05,27.04 62.30,27.04" fill="#FFFFFF"/><polygon points="6.30,31.90 7.00,34.04 9.25,34.04 7.43,35.37 8.12,37.51 6.30,36.18 4.48,37.51 5.17,35.37 3.35,34.04 5.60,34.04" fill="#FFFFFF"/><polygon points="18.90,31.90 19.60,34.04 21.85,34.04 20.03,35.37 20.72,37.51 18.90,36.18 17.08,37.51 17.77,35.37 15.95,34.04 18.20,34.04" fill="#FFFFFF"/><polygon points="31.50,31.90 32.20,34.04 34.45,34.04 32.63,35.37 33.32,37.51 31.50,36.18 29.68,37.51 30.37,35.37 28.55,34.04 30.80,34.04" fill="#FFFFFF"/><polygon points="44.10,31.90 44.80,34.04 47.05,34.04 45.23,35.37 45.92,37.51 44.10,36.18 42.28,37.51 42.97,35.37 41.15,34.04 43.40,34.04" fill="#FFFFFF"/><polygon points="56.70,31.90 57.40,34.04 59.65,34.04 57.83,35.37 58.52,37.51 56.70,36.18 54.88,37.51 55.57,35.37 53.75,34.04 56.00,34.04" fill="#FFFFFF"/><polygon points="69.30,31.90 70.00,34.04 72.25,34.04 70.43,35.37 71.12,37.51 69.30,36.18 67.48,37.51 68.17,35.37 66.35,34.04 68.60,34.04" fill="#FFFFFF"/><polygon points="12.60,38.90 13.30,41.04 15.55,41.04 13.73,42.37 14.42,44.51 12.60,43.18 10.78,44.51 11.47,42.37 9.65,41.04 11.90,41.04" fill="#FFFFFF"/><polygon points="25.20,38.90 25.90,41.04 28.15,41.04 26.33,42.37 27.02,44.51 25.20,43.18 23.38,44.51 24.07,42.37 22.25,41.04 24.50,41.04" fill="#FFFFFF"/><polygon points="37.80,38.90 38.50,41.04 40.75,41.04 38.93,42.37 39.62,44.51 37.80,43.18 35.98,44.51 36.67,42.37 34.85,41.04 37.10,41.04" fill="#FFFFFF"/><polygon points="50.40,38.90 51.10,41.04 53.35,41.04 51.53,42.37 52.22,44.51 50.40,43.18 48.58,44.51 49.27,42.37 47.45,41.04 49.70,41.04" fill="#FFFFFF"/><polygon points="63.00,38.90 63.70,41.04 65.95,41.04 64.13,42.37 64.82,44.51 63.00,43.18 61.18,44.51 61.87,42.37 60.05,41.04 62.30,41.04" fill="#FFFFFF"/><polygon points="6.30,45.90 7.00,48.04 9.25,48.04 7.43,49.37 8.12,51.51 6.30,50.18 4.48,51.51 5.17,49.37 3.35,48.04 5.60,48.04" fill="#FFFFFF"/><polygon points="18.90,45.90 19.60,48.04 21.85,48.04 20.03,49.37 20.72,51.51 18.90,50.18 17.08,51.51 17.77,49.37 15.95,48.04 18.20,48.04" fill="#FFFFFF"/><polygon points="31.50,45.90 32.20,48.04 34.45,48.04 32.63,49.37 33.32,51.51 31.50,50.18 29.68,51.51 30.37,49.37 28.55,48.04 30.80,48.04" fill="#FFFFFF"/><polygon points="44.10,45.90 44.80,48.04 47.05,48.04 45.23,49.37 45.92,51.51 44.10,50.18 42.28,51.51 42.97,49.37 41.15,48.04 43.40,48.04" fill="#FFFFFF"/><polygon points="56.70,45.90 57.40,48.04 59.65,48.04 57.83,49.37 58.52,51.51 56.70,50.18 54.88,51.51 55.57,49.37 53.75,48.04 56.00,48.04" fill="#FFFFFF"/><polygon points="69.30,45.90 70.00,48.04 72.25,48.04 70.43,49.37 71.12,51.51 69.30,50.18 67.48,51.51 68.17,49.37 66.35,48.04 68.60,48.04" fill="#FFFFFF"/><polygon points="12.60,52.90 13.30,55.04 15.55,55.04 13.73,56.37 14.42,58.51 12.60,57.18 10.78,58.51 11.47,56.37 9.65,55.04 11.90,55.04" fill="#FFFFFF"/><polygon points="25.20,52.90 25.90,55.04 28.15,55.04 26.33,56.37 27.02,58.51 25.20,57.18 23.38,58.51 24.07,56.37 22.25,55.04 24.50,55.04" fill="#FFFFFF"/><polygon points="37.80,52.90 38.50,55.04 40.75,55.04 38.93,56.37 39.62,58.51 37.80,57.18 35.98,58.51 36.67,56.37 34.85,55.04 37.10,55.04" fill="#FFFFFF"/><polygon points="50.40,52.90 51.10,55.04 53.35,55.04 51.53,56.37 52.22,58.51 50.40,57.18 48.58,58.51 49.27,56.37 47.45,55.04 49.70,55.04" fill="#FFFFFF"/><polygon points="63.00,52.90 63.70,55.04 65.95,55.04 64.13,56.37 64.82,58.51 63.00,57.18 61.18,58.51 61.87,56.37 60.05,55.04 62.30,55.04" fill="#FFFFFF"/><polygon points="6.30,59.90 7.00,62.04 9.25,62.04 7.43,63.37 8.12,65.51 6.30,64.18 4.48,65.51 5.17,63.37 3.35,62.04 5.60,62.04" fill="#FFFFFF"/><polygon points="18.90,59.90 19.60,62.04 21.85,62.04 20.03,63.37 20.72,65.51 18.90,64.18 17.08,65.51 17.77,63.37 15.95,62.04 18.20,62.04" fill="#FFFFFF"/><polygon points="31.50,59.90 32.20,62.04 34.45,62.04 32.63,63.37 33.32,65.51 31.50,64.18 29.68,65.51 30.37,63.37 28.55,62.04 30.80,62.04" fill="#FFFFFF"/><polygon points="44.10,59.90 44.80,62.04 47.05,62.04 45.23,63.37 45.92,65.51 44.10,64.18 42.28,65.51 42.97,63.37 41.15,62.04 43.40,62.04" fill="#FFFFFF"/><polygon points="56.70,59.90 57.40,62.04 59.65,62.04 57.83,63.37 58.52,65.51 56.70,64.18 54.88,65.51 55.57,63.37 53.75,62.04 56.00,62.04" fill="#FFFFFF"/><polygon points="69.30,59.90 70.00,62.04 72.25,62.04 70.43,63.37 71.12,65.51 69.30,64.18 67.48,65.51 68.17,63.37 66.35,62.04 68.60,62.04" fill="#FFFFFF"/></svg>`,
+      in: `<svg viewBox="0 0 54 36" class="w-full h-full"><rect width="54" height="12" fill="#FF9933"/><rect y="12" width="54" height="12" fill="#FFFFFF"/><rect y="24" width="54" height="12" fill="#138808"/><circle cx="27" cy="18" r="4.6" fill="none" stroke="#000080" stroke-width="0.65"/><line x1="27" y1="18" x2="31.30" y2="18.00" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="31.15" y2="19.11" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="30.72" y2="20.15" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="30.04" y2="21.04" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="29.15" y2="21.72" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="28.11" y2="22.15" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="27.00" y2="22.30" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="25.89" y2="22.15" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="24.85" y2="21.72" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="23.96" y2="21.04" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="23.28" y2="20.15" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="22.85" y2="19.11" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="22.70" y2="18.00" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="22.85" y2="16.89" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="23.28" y2="15.85" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="23.96" y2="14.96" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="24.85" y2="14.28" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="25.89" y2="13.85" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="27.00" y2="13.70" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="28.11" y2="13.85" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="29.15" y2="14.28" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="30.04" y2="14.96" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="30.72" y2="15.85" stroke="#000080" stroke-width="0.32"/><line x1="27" y1="18" x2="31.15" y2="16.89" stroke="#000080" stroke-width="0.32"/><circle cx="27" cy="18" r="0.9" fill="#000080"/></svg>`,
+      cn: `<svg viewBox="0 0 30 20" class="w-full h-full"><rect width="30" height="20" fill="#EE1C25"/><polygon points="5.00,2.00 5.67,4.07 7.85,4.07 6.09,5.35 6.76,7.43 5.00,6.15 3.24,7.43 3.91,5.35 2.15,4.07 4.33,4.07" fill="#FFFF00"/><polygon points="10.51,2.86 9.97,2.38 9.34,2.75 9.63,2.09 9.08,1.61 9.80,1.67 10.09,1.00 10.25,1.71 10.97,1.78 10.35,2.15" fill="#FFFF00"/><polygon points="12.14,4.99 11.82,4.34 11.10,4.44 11.62,3.93 11.30,3.28 11.95,3.62 12.47,3.12 12.34,3.83 12.99,4.17 12.27,4.27" fill="#FFFF00"/><polygon points="11.73,7.96 11.70,7.24 11.00,7.04 11.68,6.79 11.66,6.06 12.10,6.63 12.79,6.38 12.38,6.99 12.83,7.56 12.13,7.36" fill="#FFFF00"/><polygon points="9.38,9.78 9.63,9.10 9.06,8.65 9.79,8.68 10.05,8.00 10.24,8.70 10.96,8.74 10.36,9.13 10.55,9.84 9.98,9.38" fill="#FFFF00"/></svg>`
+    };
+
+    function getFlagHtml(countryId, sizeClass = 'w-7 h-5') {
+      const defaultGlobeSvg = `<svg viewBox="0 0 36 24" class="w-full h-full"><rect width="36" height="24" fill="#E2E8F0"/><circle cx="18" cy="12" r="7" fill="none" stroke="#475569" stroke-width="1.5"/><ellipse cx="18" cy="12" rx="3.5" ry="7" fill="none" stroke="#475569" stroke-width="1.2"/><line x1="11" y1="12" x2="25" y2="12" stroke="#475569" stroke-width="1.2"/></svg>`;
+      const svg = FLAG_SVGS[countryId] || defaultGlobeSvg;
+      return `<span class="flag-icon ${sizeClass}" aria-hidden="true">${svg}</span>`;
+    }
+
+    
+
+    const COUNTRIES = [
+      { id: 'kr', name: '대한민국', continent: '아시아', aliases: ['대한민국', '한국', 'Korea'], income1960: 1177, color: '#dc2626', selected: true, isKorea: true, targetGroup: true, groupType: 'korea' },
+      { id: 'ph', name: '필리핀', continent: '아시아', aliases: ['필리핀', 'Philippines'], income1960: 1022, color: '#2563eb', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'cd', name: '콩고', continent: '아프리카', aliases: ['콩고', 'Congo'], income1960: 1040, color: '#475569', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'ir', name: '이란', continent: '아시아', aliases: ['이란', 'Iran'], income1960: 1746, color: '#16a34a', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'ec', name: '에콰도르', continent: '남아메리카', aliases: ['에콰도르', 'Ecuador'], income1960: 1806, color: '#ea580c', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'pe', name: '페루', continent: '남아메리카', aliases: ['페루', 'Peru'], income1960: 2180, color: '#0891b2', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'cl', name: '칠레', continent: '남아메리카', aliases: ['칠레', 'Chile'], income1960: 3173, color: '#9333ea', selected: false, targetGroup: true, groupType: 'target' },
+      { id: 'za', name: '남아공', continent: '아프리카', aliases: ['남아프리카공화국', '남아공', '남아프리카', 'South Africa'], income1960: 3690, color: '#ca8a04', selected: false, targetGroup: true, groupType: 'target' },
+
+      
+      { id: 'jp', name: '일본', continent: '아시아', aliases: ['일본', 'Japan'], income1960: 6250, color: '#db2777', selected: false, targetGroup: false, groupType: 'rich' },
+      { id: 'fr', name: '프랑스', continent: '유럽', aliases: ['프랑스', 'France'], income1960: 9720, color: '#4f46e5', selected: false, targetGroup: false, groupType: 'rich' },
+      { id: 'gb', name: '영국', continent: '유럽', aliases: ['영국', 'United Kingdom'], income1960: 11250, color: '#0d9488', selected: false, targetGroup: false, groupType: 'rich' },
+      { id: 'us', name: '미국', continent: '북아메리카', aliases: ['미국', 'United States'], income1960: 19135, color: '#1e293b', selected: false, targetGroup: false, groupType: 'rich' },
+      { id: 'in', name: '인도', continent: '아시아', aliases: ['인도', 'India'], income1960: 312, color: '#d97706', selected: false, targetGroup: false, groupType: 'low' },
+      { id: 'cn', name: '중국', continent: '아시아', aliases: ['중국', 'China'], income1960: 185, color: '#be123c', selected: false, targetGroup: false, groupType: 'low' }
+    ];
+
+    
+    const DISPLAY_ORDER = ['kr', 'ph', 'jp', 'ir', 'cn', 'cl', 'fr', 'ec', 'in', 'pe', 'us', 'cd', 'gb', 'za'];
+
+    
+    
+    
+    
+    
+    const DEFAULT_YEARS = ["1960", "1961", "1962", "1963", "1964", "1965", "1966", "1967", "1968", "1969", "1970", "1971", "1972", "1973", "1974", "1975", "1976", "1977", "1978", "1979", "1980", "1981", "1982", "1983", "1984", "1985", "1986", "1987", "1988", "1989", "1990", "1991", "1992", "1993", "1994", "1995", "1996", "1997", "1998", "1999", "2000", "2001", "2002", "2003", "2004", "2005", "2006", "2007", "2008", "2009", "2010", "2011", "2012", "2013", "2014", "2015", "2016", "2017", "2018", "2019", "2020", "2021", "2022", "2023", "2024", "2025"];
+    const DEFAULT_SERIES = {
+      kr: [1177, 1215, 1221, 1288, 1365, 1421, 1545, 1638, 1803, 2009, 2154, 2325, 2436, 2736, 2933, 3096, 3433, 3777, 4109, 4395, 4257, 4496, 4796, 5356, 5846, 6241, 6881, 7683, 8521, 9030, 9827, 10775, 11328, 11982, 12959, 14061, 15022, 15798, 14892, 16484, 17829, 18506, 19800, 20279, 21220, 22071, 23079, 24274, 24784, 24828, 26397, 27127, 27639, 28384, 29077, 29732, 30515, 31435, 32253, 32843, 32528, 34030, 34980, 35462, 36100, 37086],
+      ph: [1022, 1048, 1066, 1107, 1112, 1137, 1155, 1181, 1208, 1231, 1246, 1284, 1325, 1412, 1431, 1477, 1569, 1616, 1656, 1706, 1751, 1767, 1785, 1770, 1601, 1453, 1467, 1494, 1554, 1612, 1622, 1579, 1550, 1549, 1585, 1624, 1682, 1731, 1683, 1697, 1732, 1749, 1780, 1837, 1922, 1983, 2056, 2156, 2214, 2209, 2326, 2372, 2491, 2613, 2738, 2873, 3041, 3215, 3382, 3551, 3181, 3337, 3568, 3740, 3925, 4150],
+      cd: [1040, 1080, 1088, 999, 991, 981, 949, 924, 948, 971, 982, 1006, 1037, 1066, 1091, 1118, 1076, 935, 948, 1021, 1179, 1361, 1653, 1720, 1801, 1734, 1573, 1536, 1524, 1525, 1503, 1502, 1505, 1454, 1341, 1362, 1388, 1356, 1382, 1316, 1367, 1372, 1406, 1384, 1389, 1449, 1512, 1366, 1410, 1517, 1605, 1594, 1710, 1663, 1738, 1710, 1529, 1415, 1354, 1342, 1233, 1221, 1215, 1215, 1234, 1260],
+      ir: [1746, 1882, 1983, 2071, 2190, 2497, 2715, 2946, 3289, 3707, 4011, 4447, 4969, 5207, 5371, 5215, 6009, 5690, 4822, 4119, 3130, 2819, 3318, 3571, 3210, 3168, 2771, 2686, 2455, 2540, 2784, 3029, 3066, 3012, 2959, 3000, 3160, 3168, 3194, 3217, 3361, 3393, 3644, 3936, 4053, 4129, 4283, 4580, 4543, 4541, 4753, 4832, 4606, 4484, 4634, 4480, 4786, 4849, 4698, 4504, 4616, 4800, 4946, 5155, 5281, 5380],
+      ec: [1806, 1856, 1902, 1897, 1990, 2007, 1952, 1993, 1982, 2024, 2111, 2190, 2244, 2497, 2712, 2940, 3086, 3066, 3169, 3215, 3262, 3371, 3320, 3240, 3255, 3313, 3359, 3287, 3416, 3389, 3453, 3541, 3557, 3571, 3668, 3698, 3709, 3816, 3888, 3655, 3648, 3753, 3887, 3947, 4162, 4331, 4462, 4489, 4724, 4715, 4844, 5192, 5430, 5759, 5942, 5890, 5765, 6017, 5977, 5887, 5281, 5733, 6022, 6079, 5911, 6080],
+      pe: [2180, 2284, 2453, 2497, 2596, 2676, 2829, 2869, 2806, 2837, 2873, 2945, 2981, 3100, 3321, 3394, 3373, 3317, 3164, 3226, 3347, 3461, 3383, 2969, 3013, 3014, 3235, 3483, 3097, 2667, 2488, 2500, 2446, 2534, 2802, 2963, 3001, 3150, 3093, 3097, 3144, 3133, 3278, 3391, 3539, 3742, 4007, 4334, 4717, 4756, 5138, 5443, 5751, 6056, 6162, 6315, 6501, 6591, 6755, 6814, 6019, 6786, 6935, 6860, 7050, 7242],
+      cl: [3173, 3267, 3372, 3450, 3518, 3512, 3944, 3949, 4026, 4227, 4181, 4513, 4404, 4141, 4073, 3173, 3344, 3558, 3741, 4039, 4273, 4423, 3707, 3479, 3452, 3455, 3633, 3947, 4317, 4655, 4706, 4984, 5417, 5663, 5930, 6588, 6686, 7040, 7203, 7084, 7324, 7390, 7513, 7860, 8507, 9117, 10103, 10720, 10297, 10393, 11466, 11740, 12487, 12805, 12801, 13104, 13252, 13383, 13540, 13389, 12497, 14321, 14235, 14548, 15025, 15550],
+      za: [3690, 3730, 3849, 4013, 4206, 4332, 4392, 4570, 4620, 4697, 4802, 4869, 4815, 4899, 5060, 5012, 4994, 4862, 4880, 4938, 5134, 5277, 5129, 4906, 5019, 4819, 4669, 4608, 4643, 4603, 4453, 4302, 4128, 4109, 4172, 4235, 4355, 4411, 4383, 4444, 4591, 4678, 4812, 4914, 5095, 5319, 5569, 5814, 5939, 5784, 5895, 6012, 6081, 6154, 6150, 6110, 6088, 6130, 6146, 6079, 5644, 5846, 5904, 5885, 5905, 5950],
+      jp: [6250, 6958, 7528, 8104, 8980, 9426, 10360, 11419, 12779, 14239, 14168, 14550, 15594, 16653, 16273, 16606, 17125, 17749, 18562, 19463, 19904, 20653, 21235, 21908, 22782, 23867, 24583, 25664, 27327, 28629, 29988, 30997, 31237, 31067, 31392, 32130, 33052, 33209, 32791, 32570, 33300, 33394, 33282, 33654, 34324, 34779, 35063, 35483, 34341, 32848, 33974, 33723, 34127, 34948, 35128, 36336, 36787, 37293, 37342, 37330, 36115, 37185, 37219, 38330, 39758, 40040],
+      fr: [9720, 10116, 10723, 11286, 11924, 12406, 12959, 13498, 14031, 14932, 15745, 16454, 17080, 18026, 18734, 18504, 19263, 19891, 20623, 21330, 21614, 21782, 22275, 22477, 22771, 23056, 23531, 24046, 25105, 26104, 26746, 26991, 27316, 27149, 27745, 28333, 28679, 29353, 30310, 31236, 32366, 32802, 32972, 33117, 33880, 34323, 35073, 35804, 35805, 34678, 35261, 36012, 35968, 36127, 36379, 36702, 36921, 37581, 38062, 38705, 35709, 38031, 38868, 39319, 39871, 39919],
+      gb: [11250, 11541, 11646, 12199, 12881, 13154, 13372, 13756, 14530, 14842, 15278, 15615, 16226, 17484, 17284, 17272, 17867, 18405, 19143, 19766, 19425, 19273, 19798, 20626, 21264, 22105, 23068, 24204, 25508, 26167, 26437, 26158, 26570, 27580, 29029, 30137, 31011, 32614, 33752, 34813, 36448, 37370, 38044, 39288, 40179, 41227, 42033, 43146, 43002, 40925, 41729, 41964, 42511, 43164, 44412, 45255, 45832, 46904, 47342, 47632, 42721, 46148, 48021, 47469, 47436, 47850],
+      us: [19135, 19249, 20107, 20687, 21580, 22671, 23863, 24189, 25092, 25613, 25365, 25865, 26928, 28172, 27759, 27424, 28621, 29639, 30943, 31565, 31176, 31648, 30776, 31886, 33891, 34985, 35856, 36755, 37936, 38951, 39230, 38660, 39461, 40007, 41102, 41696, 42760, 44117, 45550, 47175, 48545, 48515, 48873, 49798, 51227, 52512, 53445, 53987, 53528, 51681, 52616, 53005, 53775, 54488, 55407, 56573, 57151, 58152, 59527, 60751, 59195, 62680, 63886, 65187, 66356, 67200],
+      in: [312, 315, 317, 328, 344, 327, 320, 338, 342, 357, 367, 365, 355, 359, 355, 379, 377, 395, 408, 378, 394, 408, 411, 431, 436, 449, 459, 466, 498, 516, 532, 526, 543, 558, 583, 615, 649, 663, 691, 738, 750, 773, 788, 836, 887, 941, 1001, 1065, 1080, 1149, 1222, 1271, 1318, 1382, 1467, 1566, 1675, 1769, 1863, 1918, 1780, 1940, 2069, 2199, 2335, 2490],
+      cn: [185, 137, 129, 140, 162, 186, 201, 186, 175, 200, 232, 243, 248, 262, 264, 284, 276, 295, 325, 347, 372, 387, 418, 458, 524, 589, 635, 701, 771, 795, 818, 887, 1005, 1138, 1278, 1410, 1542, 1675, 1798, 1930, 2088, 2255, 2458, 2702, 2971, 3306, 3720, 4243, 4649, 5084, 5619, 6143, 6608, 7105, 7619, 8137, 8643, 9189, 9769, 10329, 10552, 11452, 11819, 12478, 13122, 13793]
+    };
+    const NOMINAL_SERIES = {
+      kr: [159, 94, 107, 147, 124, 109, 134, 162, 200, 245, 282, 304, 328, 412, 572, 627, 847, 1073, 1429, 1814, 1746, 1918, 2032, 2246, 2469, 2543, 2911, 3658, 4889, 5989, 6813, 7873, 8387, 9180, 10734, 13002, 13865, 12822, 8583, 11063, 12710, 11981, 13643, 15212, 17122, 20167, 22610, 25078, 22252, 19937, 24071, 26175, 26601, 28449, 30667, 30172, 30832, 33297, 35364, 33827, 33646, 37518, 34822, 35674, 36239, 35962],
+      ph: [269, 284, 167, 179, 188, 200, 214, 223, 242, 261, 201, 217, 230, 283, 379, 401, 449, 502, 565, 667, 767, 821, 833, 723, 665, 633, 600, 650, 722, 792, 804, 804, 917, 919, 1060, 1200, 1311, 1273, 983, 1101, 1051, 970, 1015, 1027, 1100, 1220, 1426, 1713, 1959, 1864, 2163, 2384, 2615, 2781, 2867, 2910, 2985, 3038, 3169, 3401, 3228, 3484, 3548, 3804, 3985, 4321],
+      cd: [125, 140, 150, 151, 158, 164, 178, 186, 191, 196, 197, 224, 276, 354, 370, 472, 453, 449, 503, 670, 933, 1066, 1130, 1075, 1096, 1048, 870, 1050, 982, 1030, 1173, 1111, 1164, 1035, 663, 772, 902, 808, 664, 781, 1030, 859, 911, 1023, 1314, 1811, 2117, 2220, 2849, 2284, 2963, 3415, 3754, 3720, 3624, 2455, 2108, 2228, 2715, 2509, 2011, 2540, 2649, 2509, 2384, 2454],
+      ir: [196, 201, 208, 212, 225, 251, 267, 289, 321, 352, 386, 469, 570, 874, 1449, 1576, 2011, 2311, 2167, 2430, 2450, 2483, 2963, 3551, 3556, 3812, 4275, 2651, 2361, 2246, 2237, 1950, 1510, 1067, 1198, 1586, 1955, 1823, 1738, 1766, 1672, 1903, 1910, 2260, 2752, 3227, 3736, 4838, 5624, 5603, 6459, 8202, 8329, 6281, 5758, 4991, 5497, 5759, 3851, 3277, 2746, 4084, 4668, 4503, 5013, 5300],
+      ec: [451, 371, 312, 365, 436, 450, 445, 454, 445, 521, 465, 434, 488, 579, 954, 1086, 1242, 1465, 1541, 1783, 2190, 2601, 2314, 1940, 1864, 1842, 1604, 1426, 1304, 1356, 1455, 1587, 1655, 1698, 1997, 2108, 2136, 2341, 2284, 1575, 1382, 1791, 2059, 2316, 2586, 2909, 3244, 3479, 4195, 4053, 4520, 5154, 5634, 6109, 6406, 5976, 5918, 6233, 6304, 6205, 5464, 6061, 6516, 6718, 6827, 7125],
+      pe: [253, 277, 305, 324, 381, 439, 505, 498, 448, 488, 550, 599, 647, 754, 927, 1104, 1026, 903, 756, 942, 1045, 1216, 1194, 927, 918, 767, 1087, 1792, 733, 1045, 1200, 1527, 1567, 1488, 1879, 2190, 2227, 2301, 2156, 1917, 1945, 1930, 2007, 2129, 2397, 2707, 3130, 3581, 4198, 4181, 5072, 5861, 6519, 6747, 6667, 6232, 6217, 6736, 6978, 7037, 6133, 6829, 7354, 7919, 8526, 9684],
+      cl: [505, 536, 562, 430, 520, 582, 675, 665, 678, 754, 820, 932, 980, 1050, 1120, 720, 930, 1260, 1420, 1880, 2540, 2970, 2150, 1680, 1610, 1360, 1450, 1680, 1980, 2250, 2490, 2780, 3280, 3470, 3870, 4740, 5120, 5430, 5020, 4610, 4880, 4410, 4320, 4690, 6080, 7560, 9430, 10460, 10750, 10180, 12760, 14630, 15350, 15840, 14670, 13570, 13750, 15000, 15790, 14630, 13170, 16240, 15410, 17090, 16610, 17320],
+      za: [530, 543, 561, 602, 643, 681, 718, 775, 814, 887, 949, 1016, 1034, 1364, 1650, 1664, 1554, 1666, 1847, 2197, 3035, 3081, 2769, 3019, 2590, 1910, 2103, 2673, 2781, 2794, 3161, 3305, 3519, 3461, 3548, 3904, 3655, 3731, 3336, 3268, 3242, 2867, 2708, 4096, 5268, 5893, 6140, 6662, 6252, 6444, 8060, 8737, 8174, 7441, 6965, 6205, 5735, 6734, 7068, 6703, 5753, 7074, 6766, 6253, 6377, 6517],
+      jp: [509, 609, 685, 776, 903, 994, 1144, 1326, 1553, 1803, 2101, 2321, 3031, 4061, 4448, 4776, 5310, 6473, 9012, 9301, 9669, 10583, 9780, 10652, 11207, 11809, 17452, 21142, 25500, 25266, 25801, 29428, 31993, 36345, 39934, 44198, 39150, 35638, 32424, 36610, 39169, 34406, 32821, 35387, 38299, 37813, 35992, 35779, 39876, 41309, 44968, 48760, 49145, 40899, 38475, 34961, 39375, 38834, 39751, 40416, 40029, 40095, 34066, 33836, 32487, 34713],
+      fr: [1307, 1402, 1554, 1723, 1891, 2024, 2173, 2328, 2518, 2729, 2833, 3137, 3809, 4907, 5261, 6617, 6792, 7459, 9167, 11063, 12565, 10956, 10360, 9862, 9312, 9657, 13430, 16176, 17550, 17547, 21586, 21501, 23615, 22239, 23360, 26792, 26758, 24169, 24869, 24576, 22341, 22332, 24145, 29480, 33645, 34696, 36432, 41486, 45465, 41728, 40695, 43930, 40864, 42669, 43148, 36702, 37024, 38687, 41418, 40408, 39170, 43725, 40989, 44700, 46103, 48982],
+      gb: [1398, 1472, 1526, 1613, 1748, 1874, 1987, 2059, 1952, 2101, 2348, 2650, 3030, 3426, 3666, 4300, 4138, 4681, 5977, 7805, 10032, 9599, 9146, 8692, 8179, 8652, 10611, 13119, 15987, 16239, 19095, 19901, 20487, 18389, 19709, 23253, 24503, 26910, 28396, 28858, 28384, 28014, 30159, 34557, 40504, 42240, 44695, 50629, 47652, 39009, 39778, 42296, 42688, 43607, 47746, 45255, 41258, 40917, 43703, 43159, 40813, 47691, 47057, 49944, 53246, 56661],
+      us: [3000, 3059, 3236, 3366, 3565, 3818, 4136, 4326, 4685, 5020, 5234, 5609, 6094, 6726, 7226, 7801, 8592, 9453, 10565, 11674, 12575, 13976, 14434, 15544, 17121, 18237, 19071, 20039, 21417, 22857, 23889, 24342, 25419, 26387, 27695, 28691, 29968, 31459, 32854, 34515, 36330, 37134, 37998, 39490, 41725, 44123, 46302, 48050, 48570, 47195, 48643, 50025, 51708, 53179, 54973, 56573, 57638, 59635, 62500, 64746, 63516, 70205, 76657, 81032, 84534, 89599],
+      in: [83, 86, 90, 102, 116, 120, 90, 97, 100, 108, 112, 119, 123, 144, 163, 158, 161, 186, 206, 224, 267, 270, 274, 291, 277, 296, 310, 340, 354, 346, 368, 303, 317, 301, 346, 374, 400, 415, 413, 442, 443, 452, 471, 547, 628, 715, 807, 1028, 999, 1102, 1358, 1458, 1444, 1450, 1574, 1606, 1733, 1981, 1998, 2050, 1913, 2238, 2366, 2481, 2697, 2878],
+      cn: [90, 76, 71, 74, 86, 99, 105, 97, 92, 100, 113, 119, 132, 157, 160, 179, 166, 186, 157, 184, 195, 197, 204, 226, 251, 295, 282, 252, 284, 311, 319, 334, 368, 379, 476, 613, 713, 787, 835, 881, 969, 1065, 1164, 1307, 1531, 1778, 2129, 2735, 3523, 3898, 4629, 5704, 6405, 7147, 7781, 8175, 8255, 8980, 10086, 10343, 10627, 12887, 12971, 12951, 13303, 13806]
+    };
+
+    
+    let currentTab = 1;
+    let act3PriceMode = 'constant2015'; 
+    let uploadedExcelData = null; 
+    let act2ChartInstance = null;
+    let act3ChartInstance = null;
+
+    
+    function getContinentBadgeStyle(continent) {
+      switch (continent) {
+        case '아시아': return 'bg-amber-50 text-amber-800 border-amber-200';
+        case '남아메리카': return 'bg-emerald-50 text-emerald-800 border-emerald-200';
+        case '아프리카': return 'bg-orange-50 text-orange-800 border-orange-200';
+        case '유럽': return 'bg-indigo-50 text-indigo-800 border-indigo-200';
+        case '북아메리카': return 'bg-sky-50 text-sky-800 border-sky-200';
+        default: return 'bg-stone-100 text-stone-700 border-stone-200';
+      }
+    }
+
+    
+    function renderStaticFlagBadges() {
+      const headerKr = document.getElementById('headerKoreaFlag');
+      if (headerKr) {
+        headerKr.innerHTML = getFlagHtml('kr', 'w-6 h-4');
+      }
+
+      const bar = document.getElementById('act2TargetBadgeBar');
+      if (!bar) return;
+      const targets = [
+        { id: 'kr', label: '대한민국' },
+        { id: 'ph', label: '필리핀' },
+        { id: 'ir', label: '이란' },
+        { id: 'cl', label: '칠레' },
+        { id: 'ec', label: '에콰도르' },
+        { id: 'pe', label: '페루' },
+        { id: 'cd', label: '콩고' },
+        { id: 'za', label: '남아프리카공화국' }
+      ];
+      bar.innerHTML = `<span class="text-xs sm:text-sm font-bold text-teal-800 mr-1">📌 5단계 '조회설정'에서 체크할 8개 나라:</span>` +
+        targets.map(t =>
+          `<span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-white border border-stone-200 text-xs sm:text-sm font-semibold text-stone-800">
+             ${getFlagHtml(t.id, 'w-5 h-3.5')}
+             <span>${t.label}</span>
+           </span>`
+        ).join('');
+    }
+
+    
+    function switchTab(tabNum) {
+      currentTab = tabNum;
+      [1, 2, 3].forEach(n => {
+        const panel = document.getElementById(`tabPanel${n}`);
+        const btn = document.getElementById(`tabBtn${n}`);
+        const numCircle = btn.querySelector('span:first-child');
+
+        if (n === tabNum) {
+          panel.classList.remove('hidden');
+          btn.className = 'tab-transition flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-teal-700 text-white shadow-sm';
+          numCircle.className = 'w-6 h-6 rounded-full bg-white/20 text-white flex items-center justify-center text-xs font-extrabold';
+        } else {
+          panel.classList.add('hidden');
+          btn.className = 'tab-transition flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl text-sm sm:text-base font-bold bg-white text-stone-600 hover:bg-stone-50 border border-stone-200/80';
+          numCircle.className = 'w-6 h-6 rounded-full bg-stone-200 text-stone-700 flex items-center justify-center text-xs font-extrabold';
+        }
+      });
+
+      renderAllCountryGrids();
+
+      if (tabNum === 2 && uploadedExcelData) {
+        renderAct2Chart();
+      } else if (tabNum === 3) {
+        renderAct3Chart();
+      }
+    }
+
+    
+    function toggleHintBox() {
+      const pop = document.getElementById('hintPopover');
+      pop.classList.toggle('hidden');
+    }
+
+    
+    function renderAllCountryGrids() {
+      const selectedCount = COUNTRIES.filter(c => c.selected).length;
+      const badgeEl = document.getElementById('act1SelectedCountBadge');
+      if (badgeEl) {
+        badgeEl.textContent = `현재 선택: ${selectedCount}개국`;
+        badgeEl.className = selectedCount > 0
+          ? 'px-3.5 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-800 border border-teal-200'
+          : 'px-3.5 py-2 rounded-xl text-sm font-bold bg-stone-100 text-stone-700 border border-stone-200';
+      }
+
+      renderCountryGridInto('act1CountryGrid', false);
+      renderCountryGridInto('act3CountryGrid', true);
+    }
+
+    
+
+    function renderCountryGridInto(containerId, showDataSourceBadge) {
+      const grid = document.getElementById(containerId);
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      DISPLAY_ORDER.forEach(id => {
+        const c = COUNTRIES.find(item => item.id === id);
+        if (!c) return;
+
+        const cardBorderBg = c.selected
+          ? 'border-2 border-teal-600 bg-teal-50/70 shadow-md ring-2 ring-teal-500/15'
+          : 'border-2 border-stone-200/90 bg-white hover:border-stone-300 shadow-sm';
+
+        const checkIndicator = c.selected
+          ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-extrabold bg-teal-700 text-white">
+               <span>✓</span><span>선택됨</span>
+             </span>`
+          : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-500">
+               <span>○</span><span>미선택</span>
+             </span>`;
+
+        const continentStyle = getContinentBadgeStyle(c.continent);
+
+
+
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `card-transition w-full p-4 sm:p-5 rounded-2xl text-left flex flex-col justify-between gap-3 ${cardBorderBg}`;
+        card.onclick = () => {
+          c.selected = !c.selected;
+          renderAllCountryGrids();
+          if (currentTab === 3) {
+            renderAct3Chart();
+          }
+        };
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2 w-full">
+            <div class="flex items-center gap-3">
+              ${getFlagHtml(c.id, 'w-8 h-6')}
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-extrabold text-stone-900 text-base sm:text-lg whitespace-nowrap">${c.name}</span>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1 flex-wrap">
+                  <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold border ${continentStyle}">
+                    ${c.continent}
+                  </span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="shrink-0">
+              ${checkIndicator}
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-stone-200/60 flex items-baseline justify-between w-full">
+            <span class="text-xs font-medium text-stone-500">1960년 기준</span>
+            <span class="text-lg sm:text-xl font-extrabold ${c.selected ? 'text-teal-900' : 'text-stone-900'}">
+              ${c.income1960.toLocaleString()} 달러
+            </span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    
+    function clearAllSelections() {
+      COUNTRIES.forEach(c => { c.selected = false; });
+      const fb = document.getElementById('act1FeedbackBox');
+      if (fb) fb.classList.add('hidden');
+      renderAllCountryGrids();
+      if (currentTab === 3) {
+        renderAct3Chart();
+      }
+    }
+
+    
+    function checkActivity1Selection() {
+      const feedbackEl = document.getElementById('act1FeedbackBox');
+      const koreaObj = COUNTRIES.find(c => c.isKorea);
+      const selectedRich = COUNTRIES.filter(c => c.groupType === 'rich' && c.selected).map(c => `${c.name}(${c.income1960.toLocaleString()}달러)`);
+      const selectedLow = COUNTRIES.filter(c => c.groupType === 'low' && c.selected).map(c => `${c.name}(${c.income1960.toLocaleString()}달러)`);
+      const missingTargets = COUNTRIES.filter(c => c.groupType === 'target' && !c.selected).map(c => c.name);
+
+      feedbackEl.classList.remove('hidden');
+
+      if (koreaObj.selected && selectedRich.length === 0 && selectedLow.length === 0 && missingTargets.length === 0) {
+        feedbackEl.className = 'mt-6 rounded-2xl p-5 bg-teal-50 border-2 border-teal-600 text-teal-950 flex flex-col sm:flex-row sm:items-center justify-between gap-4';
+        feedbackEl.innerHTML = `
+          <div class="space-y-1">
+            <div class="font-extrabold text-base sm:text-lg text-teal-900">
+              정답입니다. 1960년대 우리나라와 비교할 8개 나라를 모두 바르게 찾았습니다.
+            </div>
+            <p class="text-xs sm:text-sm text-teal-800">
+              선택한 8개국: 대한민국, 필리핀, 콩고, 이란, 에콰도르, 페루, 칠레, 남아공 (모두 1960년 당시 1,000달러-4,000달러 사이였던 나라들입니다.)
+            </p>
+          </div>
+          <button type="button" onclick="switchTab(2)"
+            class="shrink-0 px-5 py-3 rounded-xl text-sm font-bold bg-teal-700 hover:bg-teal-800 text-white shadow-sm transition">
+            활동 2로 이동하기 →
+          </button>
+        `;
+        return;
+      }
+
+      let messages = [];
+      if (!koreaObj.selected) {
+        messages.push('<li>기준 국가인 <strong>대한민국(1,177달러)</strong> 카드를 함께 선택해 주세요.</li>');
+      }
+      if (selectedRich.length > 0) {
+        messages.push(`<li><strong>${selectedRich.join(', ')}</strong>: 1960년에 이미 6,000달러가 넘던 부유한 선진국이어서 우리나라(1,177달러)와 출발선이 비슷하다고 보기 어렵습니다. 선택을 해제해 보세요.</li>`);
+      }
+      if (selectedLow.length > 0) {
+        messages.push(`<li><strong>${selectedLow.join(', ')}</strong>: 1960년에 400달러 이하로 우리나라(1,177달러)보다 소득이 훨씬 낮았던 나라입니다. 선택을 해제해 보세요.</li>`);
+      }
+      if (missingTargets.length > 0) {
+        messages.push(`<li>1960년 1인당 국민총소득이 <strong>1,000달러-4,000달러 사이</strong>였던 비교 대상 나라 중 아직 고르지 않은 나라가 <strong>${missingTargets.length}개</strong> 남아 있습니다. 힌트를 참고하여 더 찾아보세요.</li>`);
+      }
+
+      feedbackEl.className = 'mt-6 rounded-2xl p-5 bg-amber-50 border-2 border-amber-300 text-amber-950';
+      feedbackEl.innerHTML = `
+        <div class="font-extrabold text-base mb-2">🔍 선택한 나라들을 다시 한번 점검해 보세요.</div>
+        <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm">${messages.join('')}</ul>
+      `;
+    }
+
+    
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      document.getElementById('act2FileNameDisplay').textContent = `선택된 파일: ${file.name}`;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = new Uint8Array(e.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+          const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+          parseUploadedKosisExcel(rows, file.name);
+        } catch (err) {
+          showAct2Status('엑셀 파일을 읽는 중 문제가 발생했습니다. 올바른 엑셀(.xlsx, .xls, .csv) 파일인지 확인해 주세요.', true);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    
+
+    function parseUploadedKosisExcel(rows, fileName) {
+      if (!rows || rows.length === 0) {
+        showAct2Status('엑셀 파일이 비어 있습니다. KOSIS에서 내려받은 파일을 확인해 주세요.', true);
+        return;
+      }
+
+      
+      let headerRowIndex = -1;
+      let yearColumns = [];
+
+      for (let r = 0; r < Math.min(rows.length, 20); r++) {
+        const foundYears = [];
+        const seenYears = new Set();
+        (rows[r] || []).forEach((cell, cIdx) => {
+          const cleaned = String(cell ?? '').trim();
+          const match = cleaned.match(/^(19[5-9]\d|20[0-3]\d)\s*(?:년|e|p|\*|잠정)?$/i);
+          if (match) {
+            const yr = parseInt(match[1], 10);
+            if (yr >= 1950 && yr <= 2035 && !seenYears.has(yr)) {
+              seenYears.add(yr);
+              foundYears.push({ year: String(yr), colIndex: cIdx });
+            }
+          }
+        });
+        if (foundYears.length >= 2) {
+          headerRowIndex = r;
+          yearColumns = foundYears;
+          break;
+        }
+      }
+
+      
+      if (headerRowIndex === -1) {
+        let yearColIdx = -1;
+        for (let c = 0; c < 5; c++) {
+          let yrCount = 0;
+          for (let r = 0; r < Math.min(rows.length, 30); r++) {
+            const cell = String((rows[r] || [])[c] ?? '').trim();
+            if (/^(19[5-9]\d|20[0-3]\d)\s*(?:년|e|p|\*)?$/i.test(cell)) yrCount++;
+          }
+          if (yrCount >= 3) {
+            yearColIdx = c;
+            break;
+          }
+        }
+        if (yearColIdx !== -1) {
+          const maxCols = Math.max(...rows.map(r => (r ? r.length : 0)));
+          const transposed = [];
+          for (let c = 0; c < maxCols; c++) {
+            transposed.push(rows.map(r => (r ? r[c] : '')));
+          }
+          rows = transposed;
+          for (let r = 0; r < Math.min(rows.length, 10); r++) {
+            const foundYears = [];
+            const seenYears = new Set();
+            (rows[r] || []).forEach((cell, cIdx) => {
+              const cleaned = String(cell ?? '').trim();
+              const match = cleaned.match(/^(19[5-9]\d|20[0-3]\d)\s*(?:년|e|p|\*)?$/i);
+              if (match) {
+                const yr = parseInt(match[1], 10);
+                if (yr >= 1950 && yr <= 2035 && !seenYears.has(yr)) {
+                  seenYears.add(yr);
+                  foundYears.push({ year: String(yr), colIndex: cIdx });
+                }
+              }
+            });
+            if (foundYears.length >= 2) {
+              headerRowIndex = r;
+              yearColumns = foundYears;
+              break;
+            }
+          }
+        }
+      }
+
+      if (headerRowIndex === -1) {
+        showAct2Status('엑셀 파일에서 연도(1960-2025년 등) 열을 찾지 못했습니다. KOSIS 통계표 양식인지 확인해 주세요.', true);
+        return;
+      }
+
+      
+      yearColumns.sort((a, b) => parseInt(a.year, 10) - parseInt(b.year, 10));
+      const years = yearColumns.map(y => y.year);
+      const seriesByCountryId = {};
+      const yearMapByCountryId = {};
+      const matchedCountries = [];
+
+      const extraPalette = ['#0284c7', '#7c3aed', '#059669', '#e11d48', '#d97706', '#4f46e5', '#0d9488', '#b45309'];
+      let extraColorIdx = 0;
+      const ignoreRowKeywords = ['계', '합계', '평균', '세계', '주:', '출처', '단위', '통계표', '항목', '분류', '자료', '주석', '아시아', '유럽', '아프리카', '아메리카', '오세아니아', '북아메리카', '남아메리카', '중남미'];
+
+      for (let r = headerRowIndex + 1; r < rows.length; r++) {
+        const maxLeadCol = yearColumns[0].colIndex > 0 ? Math.min(4, yearColumns[0].colIndex) : 3;
+        const leadingCells = (rows[r] || [])
+          .slice(0, maxLeadCol)
+          .map(x => String(x ?? '').trim())
+          .filter(Boolean);
+        if (leadingCells.length === 0) continue;
+
+        const values = yearColumns.map(yCol => {
+          const rawVal = String((rows[r] || [])[yCol.colIndex] ?? '').replace(/,/g, '').trim();
+          if (!rawVal || rawVal === '-' || rawVal === '...' || rawVal === 'X') return null;
+          const num = parseFloat(rawVal);
+          return isNaN(num) ? null : Math.round(num);
+        });
+        if (!values.some(v => v !== null)) continue;
+
+        let matchedCountry = null;
+
+        
+        for (const country of COUNTRIES) {
+          if (seriesByCountryId[country.id]) continue;
+          const isMatch = leadingCells.some(cellText => {
+            const normalized = cellText.replace(/\s+/g, '');
+            return country.aliases.some(alias => {
+              const normAlias = alias.replace(/\s+/g, '');
+              return normalized === normAlias ||
+                normalized.startsWith(normAlias + '(') ||
+                (normAlias.length >= 3 && normalized.includes(normAlias));
+            });
+          });
+          if (isMatch) {
+            matchedCountry = country;
+            break;
+          }
+        }
+
+        
+        if (!matchedCountry) {
+          const candidateName = leadingCells[leadingCells.length - 1];
+          const isIgnored = ignoreRowKeywords.some(kw => candidateName === kw || candidateName.startsWith(kw));
+          if (candidateName && candidateName.length <= 15 && !isIgnored && !/^\d+$/.test(candidateName)) {
+            const newId = 'custom_' + r;
+            const firstValidVal = values.find(v => v !== null) || 0;
+            const newCountry = {
+              id: newId,
+              name: candidateName,
+              continent: '추가 국가',
+              aliases: [candidateName],
+              income1960: values[0] !== null ? values[0] : firstValidVal,
+              color: extraPalette[extraColorIdx % extraPalette.length],
+              selected: true,
+              isKorea: false,
+              targetGroup: false,
+              groupType: 'custom'
+            };
+            extraColorIdx++;
+            COUNTRIES.push(newCountry);
+            if (!DISPLAY_ORDER.includes(newId)) {
+              DISPLAY_ORDER.push(newId);
+            }
+            matchedCountry = newCountry;
+          }
+        }
+
+        if (matchedCountry && !seriesByCountryId[matchedCountry.id]) {
+          seriesByCountryId[matchedCountry.id] = values;
+          const yMap = {};
+          years.forEach((yr, idx) => {
+            yMap[yr] = values[idx];
+          });
+          yearMapByCountryId[matchedCountry.id] = yMap;
+          matchedCountries.push(matchedCountry);
+        }
+      }
+
+      if (matchedCountries.length === 0) {
+        showAct2Status('엑셀 파일 안에서 국가별 데이터를 찾지 못했습니다. 국가별 항목이 포함된 파일인지 확인해 주세요.', true);
+        return;
+      }
+
+      uploadedExcelData = { years, seriesByCountryId, yearMapByCountryId };
+
+      showAct2Status(`✅ '${fileName}' 분석을 완료했습니다. 총 ${matchedCountries.length}개 국가(${years[0]}-${years[years.length - 1]}년)의 1인당 국민총소득 자료를 그래프로 나타냈습니다.`, false);
+      document.getElementById('goToAct3Btn').classList.remove('hidden');
+
+      renderAct2Chart();
+      renderAllCountryGrids();
+    }
+
+    
+    function renderAct2Chart() {
+      const placeholder = document.getElementById('act2EmptyPlaceholder');
+      const wrapper = document.getElementById('act2ChartWrapper');
+      const bar = document.getElementById('act2UploadedCountriesBar');
+
+      if (!uploadedExcelData) {
+        placeholder.classList.remove('hidden');
+        wrapper.classList.add('hidden');
+        return;
+      }
+
+      placeholder.classList.add('hidden');
+      wrapper.classList.remove('hidden');
+
+      const uploadedCountryList = COUNTRIES.filter(c => uploadedExcelData.seriesByCountryId[c.id]);
+
+      bar.innerHTML = `<span class="font-bold text-stone-700 mr-1">업로드된 엑셀 파일에 포함된 나라 (${uploadedCountryList.length}개국):</span>` +
+        uploadedCountryList.map(c =>
+          `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 border border-stone-200 font-semibold text-stone-800">
+             ${getFlagHtml(c.id, 'w-4 h-3')}
+             <span>${c.name}</span>
+           </span>`
+        ).join('');
+
+      const ctx = document.getElementById('act2Chart').getContext('2d');
+      if (act2ChartInstance) act2ChartInstance.destroy();
+
+      const manyPoints = uploadedExcelData.years.length > 25;
+      const datasets = uploadedCountryList.map(c => ({
+        label: c.name,
+        data: uploadedExcelData.seriesByCountryId[c.id],
+        borderColor: c.color,
+        backgroundColor: c.color,
+        borderWidth: c.isKorea ? 4.5 : 2.5,
+        pointRadius: manyPoints ? (c.isKorea ? 1.5 : 0) : (c.isKorea ? 3.5 : 2.5),
+        pointHoverRadius: 5,
+        pointHitRadius: 10,
+        tension: 0.08,
+        spanGaps: true
+      }));
+
+      act2ChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: uploadedExcelData.years,
+          datasets: datasets
+        },
+        options: getCommonChartOptions('업로드한 KOSIS 엑셀 자료 기준 1인당 국민총소득 (단위: 달러)')
+      });
+    }
+
+    
+
+    function setAct3PriceMode(mode) {
+      act3PriceMode = mode;
+      const btnConst = document.getElementById('modeBtnConstant');
+      const btnNom = document.getElementById('modeBtnNominal');
+      const titleEl = document.getElementById('act3ChartTitle');
+      const noteEl = document.getElementById('act3PriceModeNote');
+
+      if (mode === 'constant2015') {
+        btnConst.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-teal-700 text-white shadow-sm transition';
+        btnNom.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-white/80 transition';
+        titleEl.textContent = '1960-2025년 1인당 국민총소득 변화 꺾은선 그래프 (2015년 기준년가격)';
+        noteEl.className = 'mb-4 rounded-2xl p-4 bg-stone-50 border border-stone-200/90 text-xs sm:text-sm text-stone-700 leading-relaxed';
+        noteEl.innerHTML = `<strong>💡 2015년 기준년가격 안내:</strong> 시대에 따라 달라지는 물가와 돈의 가치 차이를 2015년 기준으로 똑같이 맞추어, 각 나라의 경제가 실제로 얼마나 성장했는지 비교한 자료입니다.`;
+      } else {
+        btnNom.className = 'px-3.5 py-2 rounded-xl text-xs font-extrabold bg-amber-700 text-white shadow-sm transition';
+        btnConst.className = 'px-3.5 py-2 rounded-xl text-xs font-bold text-stone-700 hover:bg-white/80 transition';
+        titleEl.textContent = '1960-2025년 1인당 국민총소득 변화 꺾은선 그래프 (당해년가격)';
+        noteEl.className = 'mb-4 rounded-2xl p-4 bg-amber-50/80 border border-amber-200 text-xs sm:text-sm text-amber-950 leading-relaxed';
+        noteEl.innerHTML = `<strong>💱 당해년가격 안내:</strong> 그해의 물가와 돈의 가치를 그대로 적용하여 계산한 자료입니다. 일본이 1990년대 경제 호황기에 높게 올라갔다가 이후 오랜 경기 침체를 겪으며 내려오는 모습을 볼 수 있습니다.`;
+      }
+      renderAllCountryGrids();
+      renderAct3Chart();
+    }
+
+    function getInterpolatedDefaultSeries(countryId, targetYears, priceMode = 'constant2015') {
+      const srcYears = DEFAULT_YEARS.map(Number);
+      const sourceDict = priceMode === 'nominal' ? NOMINAL_SERIES : DEFAULT_SERIES;
+      const srcVals = sourceDict[countryId];
+      if (!srcVals) return targetYears.map(() => null);
+
+      const yearLookup = {};
+      for (let idx = 0; idx < srcYears.length; idx++) {
+        yearLookup[srcYears[idx]] = Number(srcVals[idx]);
+      }
+
+      return targetYears.map(yStr => {
+        const y = parseInt(String(yStr).replace(/[^0-9]/g, ''), 10);
+        if (isNaN(y)) return null;
+        if (yearLookup[y] !== undefined) return yearLookup[y];
+        if (y < srcYears[0]) return Number(srcVals[0]);
+        if (y > srcYears[srcYears.length - 1]) return Number(srcVals[srcYears.length - 1]);
+
+        for (let i = 0; i < srcYears.length - 1; i++) {
+          if (y > srcYears[i] && y < srcYears[i + 1]) {
+            const ratio = (y - srcYears[i]) / (srcYears[i + 1] - srcYears[i]);
+            const v0 = Number(srcVals[i]);
+            const v1 = Number(srcVals[i + 1]);
+            return Math.round(v0 + ratio * (v1 - v0));
+          }
+        }
+        return null;
+      });
+    }
+
+    
+    function renderAct3Chart() {
+      const useExcelInConstantMode = uploadedExcelData && act3PriceMode === 'constant2015';
+      const years = useExcelInConstantMode ? uploadedExcelData.years : DEFAULT_YEARS;
+      const selectedCountries = COUNTRIES.filter(c => c.selected);
+
+      const emptyNotice = document.getElementById('act3EmptyNotice');
+      if (selectedCountries.length === 0) {
+        emptyNotice.classList.remove('hidden');
+      } else {
+        emptyNotice.classList.add('hidden');
+      }
+
+      const ctx = document.getElementById('act3Chart').getContext('2d');
+      if (act3ChartInstance) act3ChartInstance.destroy();
+
+      const manyPoints = years.length > 25;
+
+      const datasets = selectedCountries.map(c => {
+        const hasExcelSeries = useExcelInConstantMode && uploadedExcelData.seriesByCountryId[c.id];
+        const seriesData = hasExcelSeries
+          ? uploadedExcelData.seriesByCountryId[c.id]
+          : getInterpolatedDefaultSeries(c.id, years, act3PriceMode);
+
+        return {
+          label: c.name,
+          data: seriesData,
+          borderColor: c.color,
+          backgroundColor: c.color,
+          borderWidth: c.isKorea ? 4.2 : 2.4,
+          borderDash: [],
+          pointRadius: manyPoints ? (c.isKorea ? 1.5 : 0) : (c.isKorea ? 3.5 : 2.5),
+          pointHoverRadius: 5,
+          pointHitRadius: 10,
+          tension: 0.08,
+          spanGaps: true
+        };
+      });
+
+      const yAxisLabel = act3PriceMode === 'nominal'
+        ? '1인당 국민총소득 (당해년가격, 달러)'
+        : '1인당 국민총소득 (2015년 기준년가격, 달러)';
+
+      act3ChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: years,
+          datasets: datasets
+        },
+        options: getCommonChartOptions(yAxisLabel)
+      });
+    }
+
+    
+    function selectTargetEightInAct3() {
+      COUNTRIES.forEach(c => { c.selected = c.targetGroup; });
+      renderAllCountryGrids();
+      renderAct3Chart();
+    }
+
+    
+    function selectAllFourteenInAct3() {
+      COUNTRIES.forEach(c => { c.selected = true; });
+      renderAllCountryGrids();
+      renderAct3Chart();
+    }
+
+    
+    function getCommonChartOptions(yAxisTitle) {
+      return {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        plugins: {
+          legend: {
+            position: 'top',
+            labels: {
+              usePointStyle: true,
+              padding: 16,
+              font: { family: 'Pretendard', size: 13, weight: '600' }
+            }
+          },
+          tooltip: {
+            padding: 12,
+            bodyFont: { family: 'Pretendard', size: 13 },
+            titleFont: { family: 'Pretendard', size: 14, weight: 'bold' },
+            callbacks: {
+              label: function(context) {
+                const val = context.parsed.y;
+                return `${context.dataset.label}: ${val !== null ? val.toLocaleString() + ' 달러' : '자료 없음'}`;
+              }
+            }
+          }
+        },
+        scales: {
+          x: {
+            title: { display: true, text: '연도 (년)', font: { family: 'Pretendard', size: 13, weight: 'bold' } },
+            grid: { color: '#F5F5F4' }
+          },
+          y: {
+            title: { display: true, text: yAxisTitle, font: { family: 'Pretendard', size: 13, weight: 'bold' } },
+            beginAtZero: true,
+            grid: { color: '#E7E5E4' },
+            ticks: {
+              callback: function(value) {
+                return value.toLocaleString() + ' 달러';
+              }
+            }
+          }
+        }
+      };
+    }
+
+    function showAct2Status(msg, isError) {
+      const el = document.getElementById('act2StatusMsg');
+      el.textContent = msg;
+      el.className = `text-sm font-semibold mt-4 p-3.5 rounded-xl border ${
+        isError ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-teal-50 text-teal-900 border-teal-200'
+      }`;
+      el.classList.remove('hidden');
+    }
+
+    window.onload = function() {
+      renderStaticFlagBadges();
+      renderAllCountryGrids();
+    };
+  </script>
+</body>
+</html>
