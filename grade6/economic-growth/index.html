@@ -16,15 +16,11 @@
   <!-- 학교 인터넷에서 막히지 않도록 필요한 파일을 모두 lib 폴더에 두었다.
        새 Tailwind 클래스를 쓰면 이 폴더에서 lib/tailwind.css를 다시 만든다:
        npx tailwindcss@3.4.17 -i lib/tailwind.src.css -o lib/tailwind.css --content index.html --minify -->
-  <script src="lib/xlsx.full.min.js"></script>
-  <script src="lib/chart.umd.min.js"></script>
+  <script defer src="lib/xlsx.full.min.js"></script>
+  <script defer src="lib/chart.umd.min.js"></script>
+  <!-- 글꼴은 92개로 나뉘어 있어 화면에 쓰인 글자가 든 파일만 받는다. -->
+  <link rel="stylesheet" href="lib/pretendard/pretendard.css">
   <style>
-    @font-face {
-      font-family: 'Pretendard';
-      font-weight: 45 920;
-      font-display: swap;
-      src: url('lib/PretendardVariable.woff2') format('woff2');
-    }
     body {
       font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', sans-serif;
       background-color: #FAF8F5;
@@ -98,6 +94,11 @@
     summary::-webkit-details-marker { display: none; }
     summary:focus-visible { outline: 3px solid #F59E0B; outline-offset: 3px; border-radius: 6px; }
     .choice-chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid #FDE68A; border-radius: 12px; background: #fff; font-size: 15px; font-weight: 700; white-space: nowrap; }
+    /* 마우스를 올리거나 누르면 대륙 이름이 나온다. */
+    .choice-chip[data-continent] { position: relative; cursor: help; }
+    .choice-chip[data-continent]:hover, .choice-chip[data-continent]:focus { border-color: #0F766E; background: #F0FDFA; }
+    .choice-chip[data-continent]::after { content: attr(data-continent); position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 10; padding: 6px 12px; border-radius: 10px; background: #115E59; color: #fff; font-size: 15px; font-weight: 700; line-height: 1.4; box-shadow: 0 6px 16px -6px rgba(28, 25, 23, .5); transform: translateX(-50%); visibility: hidden; opacity: 0; transition: opacity .12s ease; pointer-events: none; }
+    .choice-chip[data-continent]:hover::after, .choice-chip[data-continent]:focus::after { visibility: visible; opacity: 1; }
     .step { position: relative; padding: 20px; border: 1px solid #E7E5E4; border-radius: 20px; background: #FAFAF9; }
     .step-no { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: 10px; background: #0F766E; color: #fff; font-weight: 800; }
     .step-title { margin: 12px 0 14px; font-size: 18px; font-weight: 800; }
@@ -172,7 +173,7 @@
               힌트
             </button>
             <button type="button" class="btn btn-quiet flex-1 sm:flex-none" onclick="resetActivity1()">다시 고르기</button>
-            <button type="button" class="btn btn-main basis-full sm:basis-auto" onclick="checkActivity1Selection()">확인하기 <span id="act1Count" class="rounded-full bg-white/20 px-2.5 py-0.5 text-sm tabular-nums" aria-live="polite"></span></button>
+            <button type="button" class="btn btn-main basis-full sm:basis-auto" onclick="checkActivity1Selection()">확인하기 <span data-act1-count class="rounded-full bg-white/20 px-2.5 py-0.5 text-sm tabular-nums" aria-live="polite"></span></button>
           </div>
         </div>
 
@@ -184,6 +185,7 @@
           <div data-currency-toggle class="shrink-0 self-start sm:self-auto"></div>
         </div>
         <div id="act1CountryGrid" class="mt-4 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"></div>
+        <button type="button" class="btn btn-main mt-5 w-full lg:hidden" onclick="checkFromBottom()">확인하기 <span data-act1-count class="rounded-full bg-white/20 px-2.5 py-0.5 text-sm tabular-nums"></span></button>
       </section>
 
       <div id="tabPanel2" role="tabpanel" aria-labelledby="tabBtn2" class="hidden space-y-5 sm:space-y-6">
@@ -217,6 +219,7 @@
 
           <div class="mt-4 rounded-[20px] border border-amber-200 bg-amber-50 p-5">
             <p class="text-lg font-extrabold text-amber-950">조회설정에서 이렇게 골라요</p>
+            <p class="mt-1 text-[15px] text-amber-950">나라에 마우스를 올리면 어느 대륙인지 알 수 있어요.</p>
             <dl class="mt-3 grid gap-x-5 gap-y-2 sm:grid-cols-[64px_minmax(0,1fr)] sm:gap-y-3">
               <dt class="pt-1 text-base font-bold text-amber-900">국가별</dt>
               <dd id="act2TargetList" class="flex flex-wrap gap-2"></dd>
@@ -289,7 +292,7 @@
               </div>
             </div>
 
-            <div class="min-w-0">
+            <div class="order-first min-w-0 lg:order-none">
               <div class="flex flex-wrap items-center justify-between gap-3">
                 <h3 class="text-xl font-extrabold">1인당 국민총소득의 변화 <span class="text-base font-semibold text-stone-500">(<span data-unit></span>)</span></h3>
                 <div data-currency-toggle></div>
@@ -415,12 +418,12 @@
       { id: 'ir', name: '이란', continent: '아시아', aliases: ['이란', 'Iran'], income1960: 1746, color: '#0e7490', selected: false, isKorea: false, targetGroup: true },
       { id: 'gt', name: '과테말라', continent: '북아메리카', aliases: ['과테말라', 'Guatemala'], income1960: 2039, color: '#92400e', selected: false, isKorea: false, targetGroup: true },
       { id: 'in', name: '인도', continent: '아시아', aliases: ['인도', 'India'], income1960: 312, color: '#c2410c', selected: false, isKorea: false, targetGroup: true },
-      { id: 'pe', name: '페루', continent: '남아메리카', aliases: ['페루', 'Peru'], income1960: 2350, color: '#0891b2', selected: false, isKorea: false, targetGroup: false },
+      { id: 'pe', name: '페루', continent: '남아메리카', aliases: ['페루', 'Peru'], income1960: 2350, color: '#007c9b', selected: false, isKorea: false, targetGroup: false },
       { id: 'ec', name: '에콰도르', continent: '남아메리카', aliases: ['에콰도르', 'Ecuador'], income1960: 2542, color: '#a16207', selected: false, isKorea: false, targetGroup: false },
       { id: 'cl', name: '칠레', continent: '남아메리카', aliases: ['칠레', 'Chile'], income1960: 3173, color: '#9333ea', selected: false, isKorea: false, targetGroup: false },
       { id: 'za', name: '남아공', continent: '아프리카', aliases: ['남아프리카공화국', '남아공', '남아프리카', 'South Africa'], income1960: 3559, color: '#4d7c0f', selected: false, isKorea: false, targetGroup: false },
-      { id: 'mx', name: '멕시코', continent: '북아메리카', aliases: ['멕시코', 'Mexico'], income1960: 4155, color: '#059669', selected: false, isKorea: false, targetGroup: false },
-      { id: 'ar', name: '아르헨티나', continent: '남아메리카', aliases: ['아르헨티나', 'Argentina'], income1960: 7379, color: '#0284c7', selected: false, isKorea: false, targetGroup: false },
+      { id: 'mx', name: '멕시코', continent: '북아메리카', aliases: ['멕시코', 'Mexico'], income1960: 4155, color: '#04825a', selected: false, isKorea: false, targetGroup: false },
+      { id: 'ar', name: '아르헨티나', continent: '남아메리카', aliases: ['아르헨티나', 'Argentina'], income1960: 7379, color: '#0277b5', selected: false, isKorea: false, targetGroup: false },
       { id: 'fr', name: '프랑스', continent: '유럽', aliases: ['프랑스', 'France'], income1960: 11077, color: '#4338ca', selected: false, isKorea: false, targetGroup: false },
       { id: 'au', name: '오스트레일리아', continent: '오세아니아', aliases: ['오스트레일리아', '호주', 'Australia'], income1960: 18346, color: '#365314', selected: false, isKorea: false, targetGroup: false },
       { id: 'us', name: '미국', continent: '북아메리카', aliases: ['미국', 'United States'], income1960: null, color: '#1e293b', selected: false, isKorea: false, targetGroup: false },
@@ -429,6 +432,8 @@
       { id: 'cn', name: '중국', continent: '아시아', aliases: ['중국', 'China'], income1960: null, color: '#7f1d1d', selected: false, isKorea: false, targetGroup: false }
     ];
 
+    // KOSIS에서 내려받은 파일에 나오는 순서(아시아, 북아메리카, 아프리카)
+    const KOSIS_ORDER = ['kr', 'in', 'ir', 'ph', 'do', 'gt', 'cd', 'mg'];
     const ACTIVITY1_ORDER = ['ph', 'fr', 'in', 'pe', 'do', 'ar', 'cd', 'cl', 'mg', 'mx', 'gt', 'au', 'ir', 'ec', 'za'];
 
     // 자료: KOSIS 국제통계연감 '1인당 국민총소득(2015년 기준년가격)' DT_2KAA902, 1960-2025년
@@ -599,7 +604,7 @@
     function renderCountries() {
       const choices = getActivity1Choices();
       const answers = choices.filter(c => c.targetGroup);
-      document.getElementById('act1Count').textContent = `${choices.filter(c => c.picked).length} / ${answers.length}`;
+      document.querySelectorAll('[data-act1-count]').forEach(el => { el.textContent = `${choices.filter(c => c.picked).length} / ${answers.length}`; });
       fillWithButtons('act1CountryGrid', choices, createActivity1Card);
       document.getElementById('act1CountryGrid').prepend(createKoreaCard());
 
@@ -666,7 +671,7 @@
       const btn = document.createElement('button');
       btn.className = `flex min-h-[46px] items-center gap-2 rounded-xl border-2 px-2 sm:px-3 text-left text-sm sm:text-[15px] font-bold leading-tight ${c.selected
         ? 'text-stone-900'
-        : 'border-transparent bg-stone-100 text-stone-500 hover:bg-stone-200'}`;
+        : 'border-transparent bg-stone-100 text-stone-600 hover:bg-stone-200'}`;
       if (c.selected) {
         btn.style.borderColor = c.color;
         btn.style.backgroundColor = c.color + '14';
@@ -675,9 +680,13 @@
       btn.querySelector('.pick-name').textContent = c.name;
       btn.setAttribute('aria-pressed', String(c.selected));
       btn.onclick = () => {
+        // 그래프 높이가 달라져도 누른 단추가 화면의 같은 자리에 있게 한다.
+        const getTop = () => document.querySelector(`#tabPanel3 [data-id="${c.id}"]`).getBoundingClientRect().top;
+        const top = getTop();
         c.selected = !c.selected;
         renderCountries();
         renderAct3();
+        window.scrollBy({ top: getTop() - top, behavior: 'instant' });
       };
       return btn;
     }
@@ -692,6 +701,12 @@
       clearActivity1Result();
       toggleHint(false);
       renderCountries();
+    }
+
+    // 카드 아래의 단추를 누르면 결과가 보이는 곳으로 올려 준다.
+    function checkFromBottom() {
+      checkActivity1Selection();
+      document.getElementById('act1FeedbackBox').scrollIntoView({ block: 'center' });
     }
 
     function checkActivity1Selection() {
@@ -778,9 +793,6 @@
 
       const incomeText = plainTexts.find(text => /국민총소득|GNI|총생산|GDP/i.test(text));
       if (incomeText && !/국민총소득|GNI/i.test(incomeText)) return notIncome;
-      const priceText = plainTexts.find(text => /당해년|기준년/.test(text));
-      if (priceText) return /기준년/.test(priceText) ? null : nominal;
-
       const distances = { constant2015: [], nominal: [] };
       countries.forEach(c => Object.keys(distances).forEach(mode => {
         const known = getDefaultSeries(c.id, years, mode);
@@ -791,9 +803,14 @@
       const median = list => list.length >= 3 ? list.sort((a, b) => a - b)[Math.floor(list.length / 2)] : null;
       const fromConstant = median(distances.constant2015);
       const fromNominal = median(distances.nominal);
-      if (fromConstant === null || fromNominal === null) return null;
-      if (fromNominal < 0.25 && fromNominal < fromConstant / 2) return nominal;
-      return Math.min(fromConstant, fromNominal) > Math.log(3) ? notIncome : null;
+      const canCompare = fromConstant !== null && fromNominal !== null;
+      // 나라 전체의 국민총소득처럼 값의 크기가 크게 다르면 1인당 표가 아니다.
+      if (canCompare && Math.min(fromConstant, fromNominal) > Math.log(3)) return notIncome;
+      if (!canCompare && incomeText && !plainTexts.some(text => /1인당|일인당|percapita/i.test(text))) return notIncome;
+
+      const priceText = plainTexts.find(text => /당해년|기준년/.test(text));
+      if (priceText) return /기준년/.test(priceText) ? null : nominal;
+      return canCompare && fromNominal < 0.25 && fromNominal < fromConstant / 2 ? nominal : null;
     }
 
     const MAX_EXTRA_COUNTRIES = 10;
@@ -844,7 +861,7 @@
     function hasSingleYear(lines) {
       return lines.slice(0, 20).some(line => {
         const numbers = Array.from(line || []).map(cell => String(cell ?? '').trim()).filter(text => /^[\d,.]+/.test(text));
-        return numbers.length === 1 && YEAR_CELL.test(numbers[0]);
+        return new Set(numbers).size === 1 && YEAR_CELL.test(numbers[0]);
       });
     }
 
@@ -856,11 +873,88 @@
         : alias.length >= 3 && name.includes(alias) && !name.includes(alias + '령'))));
     }
 
+    // 시점과 나라가 모두 세로로 놓인 표를 '나라, 항목, 연도별 값' 표로 바꾼다. 그런 표가 아니면 null을 돌려준다.
+    function widenLongTable(rows, countries) {
+      const allCells = rows.map(row => Array.from(row || [], cell => String(cell ?? '').trim()));
+      // 연도가 처음 나오는 줄부터 본다. 그 위의 나라 이름은 가로 머리글이므로 세지 않는다.
+      const firstRow = allCells.findIndex(row => row.some(text => YEAR_CELL.test(text)));
+      if (firstRow === -1) return null;
+      const cells = allCells.slice(firstRow);
+      const columns = Array.from({ length: Math.max(0, ...cells.map(row => row.length)) }, (_, i) => i);
+      const count = (col, test) => cells.filter(row => test(row[col] || '')).length;
+      const findBest = (cols, test) => cols.reduce((best, col) => count(col, test) > count(best, test) ? col : best, cols[0]);
+
+      const isYear = text => YEAR_CELL.test(text);
+      const isCountry = text => Boolean(text && findBuiltInCountry([text], countries, true));
+      const yearCol = findBest(columns, isYear);
+      const countryCol = findBest(columns, isCountry);
+      if (yearCol === countryCol || count(yearCol, isYear) < 2 || count(countryCol, isCountry) < 1) return null;
+      const others = columns.filter(col => col !== yearCol && col !== countryCol);
+      if (others.length === 0) return null;
+      const valueCol = findBest(others, text => /^-?[\d,]+(\.\d+)?$/.test(text));
+
+      const years = [];
+      const lines = new Map();
+      let year = '';
+      let country = '';
+      cells.forEach(row => {
+        // 합쳐진 칸은 첫 칸에만 값이 있으므로 바로 위의 값을 이어 쓴다.
+        if (row[yearCol]) year = isYear(row[yearCol]) ? row[yearCol].slice(0, 4) : '';
+        if (row[countryCol]) country = row[countryCol];
+        if (!year || !country || !row[valueCol]) return;
+        if (!years.includes(year)) years.push(year);
+        const item = others.filter(col => col !== valueCol).map(col => row[col] || '').join(' ').trim();
+        const key = `${country}|${item}`;
+        if (!lines.has(key)) lines.set(key, { country, item, values: {} });
+        lines.get(key).values[year] = row[valueCol];
+      });
+      if (years.length < 2) return null;
+      return [['국가별', '항목', ...years],
+        ...Array.from(lines.values(), line => [line.country, line.item, ...years.map(y => line.values[y] ?? '')])];
+    }
+
+    // 연도 왼쪽 칸에서 나라 이름과 항목을 나누어 읽는다.
+    // 국민총소득과 증감률처럼 항목이 여럿이면 국민총소득 줄만 남기고, 같은 나라는 한 번만 쓴다.
+    function readCountryRows(rows, leadCount, countries) {
+      const lines = rows.map(row => ({
+        row: row || [],
+        lead: Array.from({ length: leadCount }, (_, i) => String(row?.[i] ?? '').trim()).map(x => x === '데이터' ? '' : x)
+      })).filter(line => line.row.some(cell => String(cell ?? '').trim()));
+      const isCountry = text => Boolean(text && (findBuiltInCountry([text], countries, true) || findBuiltInCountry([text], countries, false)));
+      const matchCounts = Array.from({ length: leadCount }, (_, i) => lines.filter(line => isCountry(line.lead[i])).length);
+      const most = Math.max(0, ...matchCounts);
+      const countryCol = most > 0 ? matchCounts.indexOf(most) : -1;
+
+      let previous = '';
+      lines.forEach(line => {
+        if (countryCol === -1) {
+          line.name = line.lead.filter(Boolean).pop() || '';
+          line.item = '';
+          return;
+        }
+        line.item = line.lead.filter((_, i) => i !== countryCol).join(' ').trim();
+        line.name = line.lead[countryCol] || (line.item ? previous : '');
+        previous = line.name;
+      });
+
+      const isIncome = item => /국민총소득|GNI/i.test(item.replace(/\s+/g, '')) && !/증감|증가|율|비중/.test(item);
+      const hasIncome = lines.some(line => isIncome(line.item));
+      const seen = new Set();
+      return lines.filter(line => {
+        if (!line.name || (hasIncome && line.item && !isIncome(line.item)) || seen.has(line.name)) return false;
+        seen.add(line.name);
+        return true;
+      });
+    }
+
     // 그래프를 그렸으면 true, 그리지 못했으면 false를 돌려준다.
     function parseUploadedKosisExcel(rows, texts) {
       if (!rows || rows.length === 0) {
         return failUpload('파일이 비어 있어요. KOSIS에서 다시 내려받아 주세요.');
       }
+
+      const builtInCountries = COUNTRIES.filter(c => c.groupType !== 'custom');
+      if (findYearHeader(rows).rowIndex === -1) rows = widenLongTable(rows, builtInCountries) || rows;
 
       // 연도가 가로로 놓인 표와 세로로 놓인 표(행렬전환)를 모두 살펴 연도가 더 많이 잡히는 쪽을 쓴다.
       const maxCols = rows.reduce((max, row) => Math.max(max, row ? row.length : 0), 0);
@@ -886,36 +980,28 @@
       const seriesByCountryId = {};
       const matchedCountries = [];
       const newCustomCountries = [];
-      const builtInCountries = COUNTRIES.filter(c => c.groupType !== 'custom');
 
-      const extraPalette = ['#0284c7', '#7c3aed', '#059669', '#e11d48', '#d97706', '#4f46e5', '#0d9488', '#b45309'];
+      const extraPalette = ['#0277b5', '#7c3aed', '#04825a', '#e11d48', '#b45309', '#4f46e5', '#0f766e', '#9a3412'];
       const ignoreRowKeywords = ['계', '합계', '평균', '세계', '주:', '출처', '단위', '통계표', '항목', '분류', '자료', '주석', '데이터', '아시아', '유럽', '아프리카', '아메리카', '오세아니아', '북아메리카', '남아메리카', '중남미'];
 
-      const getLeadingCells = row => (row || [])
-        .slice(0, firstYearCol > 0 ? Math.min(4, firstYearCol) : 3)
-        .map(x => String(x ?? '').trim())
-        .filter(x => x && x !== '데이터');
-      const exactIds = new Set(rows.slice(headerRowIndex + 1)
-        .map(row => findBuiltInCountry(getLeadingCells(row), builtInCountries, true)?.id));
+      const countryRows = readCountryRows(rows.slice(headerRowIndex + 1), firstYearCol > 0 ? Math.min(4, firstYearCol) : 3, builtInCountries);
+      const exactIds = new Set(countryRows.map(line => findBuiltInCountry([line.name], builtInCountries, true)?.id));
 
-      for (let r = headerRowIndex + 1; r < rows.length; r++) {
-        const leadingCells = getLeadingCells(rows[r]);
-        if (leadingCells.length === 0) continue;
-
+      countryRows.forEach(({ row, name }, r) => {
         const values = yearColumns.map(yCol => {
-          const rawVal = String((rows[r] || [])[yCol.colIndex] ?? '').replace(/,/g, '').trim();
+          const rawVal = String(row[yCol.colIndex] ?? '').replace(/,/g, '').trim();
           if (!rawVal || rawVal === '-' || rawVal === '...' || rawVal === 'X') return null;
           const num = parseFloat(rawVal);
           return isNaN(num) ? null : Math.round(num);
         });
-        if (!values.some(v => v !== null)) continue;
+        if (!values.some(v => v !== null)) return;
 
         const remaining = builtInCountries.filter(c => !seriesByCountryId[c.id]);
-        let matchedCountry = findBuiltInCountry(leadingCells, remaining, true)
-          || findBuiltInCountry(leadingCells, remaining.filter(c => !exactIds.has(c.id)), false);
+        let matchedCountry = findBuiltInCountry([name], remaining, true)
+          || findBuiltInCountry([name], remaining.filter(c => !exactIds.has(c.id)), false);
 
         if (!matchedCountry) {
-          const candidateName = leadingCells[leadingCells.length - 1];
+          const candidateName = name;
           const isIgnored = ignoreRowKeywords.some(kw => candidateName === kw || candidateName.startsWith(kw));
           if (candidateName.length <= 15 && !isIgnored && !/^\d+$/.test(candidateName)) {
             const idx1960 = years.indexOf('1960');
@@ -938,7 +1024,7 @@
           seriesByCountryId[matchedCountry.id] = values;
           matchedCountries.push(matchedCountry);
         }
-      }
+      });
 
       if (matchedCountries.length === 0) {
         return failUpload('파일에서 나라를 찾지 못했어요. 조회설정에서 나라를 골랐는지 확인해 주세요.');
@@ -1260,8 +1346,8 @@
     function renderStaticParts() {
       document.querySelectorAll('[data-flag]').forEach(el => { el.innerHTML = getFlagHtml(el.dataset.flag, 'w-8 h-[22px]'); });
       // KOSIS 표에 적힌 이름(aliases의 첫 번째)으로 보여 준다.
-      document.getElementById('act2TargetList').innerHTML = COUNTRIES.filter(c => c.targetGroup)
-        .map(c => `<span class="choice-chip">${getFlagHtml(c.id, 'w-6 h-4')}${c.aliases[0]}</span>`).join('');
+      document.getElementById('act2TargetList').innerHTML = KOSIS_ORDER.map(getCountry)
+        .map(c => `<button type="button" class="choice-chip" data-continent="${c.continent}" aria-label="${c.aliases[0]}, ${c.continent}">${getFlagHtml(c.id, 'w-6 h-4')}${c.aliases[0]}</button>`).join('');
       renderPriceMode();
       renderCurrencyParts();
     }
@@ -1275,10 +1361,53 @@
       }, 200);
     });
 
+    // 새로고침해도 하던 활동이 남도록, 창을 닫을 때까지만 기억한다.
+    const SAVE_KEY = 'economic-growth-v1';
+
+    function saveProgress() {
+      const idsOf = key => COUNTRIES.filter(c => c[key]).map(c => c.id);
+      try {
+        sessionStorage.setItem(SAVE_KEY, JSON.stringify({
+          currentTab, currency, act3PriceMode, isActivity1Checked, isActivity1Solved, uploadedExcelData,
+          picked: idsOf('picked'),
+          selected: idsOf('selected'),
+          customCountries: COUNTRIES.filter(c => c.groupType === 'custom'),
+          fileName: document.getElementById('act2FileNameDisplay').textContent
+        }));
+      } catch (err) { /* 저장이 막힌 브라우저에서는 기억하지 않는다. */ }
+    }
+
+    // 기억해 둔 활동이 있으면 되살리고, 열어 둘 활동 번호를 돌려준다.
+    function restoreProgress() {
+      let saved = null;
+      try {
+        saved = JSON.parse(sessionStorage.getItem(SAVE_KEY));
+      } catch (err) { /* 읽을 수 없으면 처음부터 시작한다. */ }
+      if (!saved) return 1;
+      COUNTRIES.push(...saved.customCountries);
+      COUNTRIES.forEach(c => {
+        c.picked = saved.picked.includes(c.id);
+        c.selected = saved.selected.includes(c.id);
+      });
+      ({ currency, act3PriceMode, isActivity1Checked, isActivity1Solved, uploadedExcelData } = saved);
+      if (uploadedExcelData) {
+        document.getElementById('act2FileNameDisplay').textContent = saved.fileName;
+        showAct2Status('올렸던 파일의 그래프를 다시 불러왔어요.', false);
+      }
+      if (isActivity1Checked) checkActivity1Selection();
+      return saved.currentTab;
+    }
+
+    window.addEventListener('pagehide', saveProgress);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) saveProgress(); });
+    // 그래프 글자는 글꼴이 늦게 도착하면 저절로 바뀌지 않으므로 다시 그린다.
+    document.fonts.addEventListener('loadingdone', () => Object.values(charts).forEach(chart => chart?.draw()));
+
     window.onload = function() {
+      const tab = restoreProgress();
       renderStaticParts();
       setUpFileDrop();
-      switchTab(1);
+      switchTab(tab);
     };
   </script>
 </body>
