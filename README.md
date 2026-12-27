@@ -1,9 +1,10 @@
-# class
+# Class
 
-서동진 선생님의 수업 자료 모음입니다. 폴더 구조가 그대로 주소가 됩니다.
+Interactive lessons for elementary school classrooms.<br>
+초등학교 수업에 쓰는 웹 활동 자료입니다.
 
-| 자료 | 학년 | 주소 |
-|---|---|---|
-| 세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장 | 6학년 2학기 사회 | https://goeast29.github.io/class/grade6/economic-growth/ |
+| Lesson · 자료 | Grade · 학년 | Subject · 과목 |
+|:--|:--|:--|
+| [세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장](https://goeast29.github.io/class/grade6/economic-growth/) | 6 | Social studies · 사회 |
 
-이 저장소의 파일은 모두 공개됩니다. 학생 정보, 평가 문항, 교과서 스캔본은 넣지 않습니다.
+[Library · 자료실](https://goeast29.github.io/library.html) · [Notes · 관리 문서](docs/development.md)
