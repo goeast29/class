@@ -6,6 +6,6 @@
 |---|---|---|
 | 세계 1인당 국민총소득 변화로 알아보는 우리나라 경제성장 | 6학년 2학기 사회 | https://goeast29.github.io/class/grade6/economic-growth/ |
 
-자료마다 맨 아래에 자료실로 가는 링크(`https://goeast29.github.io/library.html`)를 넣습니다.
+자료마다 맨 아래에 자료실로 가는 링크(`https://goeast29.github.io/library.html`)를 넣습니다. 오른쪽 끝에는 모든 사이트와 같은 "만든 사람" 버튼을 넣습니다.
 
 이 저장소의 파일은 모두 공개됩니다. 학생 정보, 평가 문항, 교과서 스캔본은 넣지 않습니다.

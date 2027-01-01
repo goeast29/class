@@ -114,6 +114,14 @@
       .step-title { display: inline-block; width: calc(100% - 42px); margin: 0 0 12px 8px; }
       .step-arrow { display: inline-block; margin: 0 9px 2px 5px; transform: rotate(-45deg); }
     }
+    /* 만든 사람: 모든 사이트가 같은 값을 쓴다(만든 사람 버튼 규칙). maker.woff2는 SUIT에서 이 네 글자만 뽑은 것이다. */
+    @font-face { font-family: "MakerLabel"; font-weight: 650; font-display: swap; src: url("lib/maker/maker.woff2") format("woff2"); }
+    body.min-h-screen { position: relative; padding-bottom: 12px; }
+    .maker { position: absolute; right: 18px; bottom: 12px; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 10px; color: #57534E; font: 650 16px/1.2 "MakerLabel", "Pretendard", sans-serif; text-decoration: none; white-space: nowrap; }
+    .maker svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+    .maker:hover { background: color-mix(in srgb, currentColor 10%, transparent); }
+    .maker:active { transform: scale(.98); }
+    @media (max-width: 559px) { .maker { right: 12px; } }
     @keyframes draw-line { from { stroke-dashoffset: 1; } }
     @keyframes fade-in { from { opacity: 0; } }
     @keyframes grow-bar { from { transform: scaleX(0); } }
@@ -370,11 +378,12 @@
       </div>
     </main>
 
-    <footer class="px-2 pb-4 text-sm text-stone-500">
+    <footer class="px-2 text-sm text-stone-500">
       자료: KOSIS 1인당 국민총소득 (2015년 기준년가격, 당해년가격), 2026년 12월 조회
-      <a href="https://goeast29.github.io/library.html" class="font-semibold text-teal-800" style="display:table;padding:12px 0;text-decoration:underline;text-underline-offset:4px">자료실에서 다른 자료 보기</a>
+      <a href="https://goeast29.github.io/library.html" class="font-semibold text-teal-800" style="display:flex;align-items:center;width:max-content;height:44px;margin-top:8px;text-decoration:underline;text-underline-offset:4px">자료실에서 다른 자료 보기</a>
     </footer>
   </div>
+  <a class="maker" href="https://goeast29.github.io/" target="_blank" rel="noopener">만든 사람<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H6.5A1.5 1.5 0 0 0 5 6.5v11A1.5 1.5 0 0 0 6.5 19h11a1.5 1.5 0 0 0 1.5-1.5V15M13 5h6v6M19 5l-8 8"/></svg></a>
 
   <script>
     const FLAG_SVGS = {
